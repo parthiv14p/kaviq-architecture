@@ -8,7 +8,7 @@ import { A, useSite } from "./Shell";
 
 const items = [
   ["Projects", "/projects"],
-  ["Featured", "/#projects"],
+  ["Walk 3D", "/walk"],
   ["Approach", "/#studio"],
   ["Board", "/#board"],
   ["Services", "/#services"],
