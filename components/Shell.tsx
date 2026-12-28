@@ -14,7 +14,8 @@ export const useSite = () => useContext(Ctx);
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname(), push = usePush();
   const lenis = useRef<Lenis | null>(null);
-  const curtain = useRef<HTMLDivElement>(null), sheet = useRef<HTMLImageElement>(null);
+  const curtain = useRef<HTMLDivElement>(null);
+  const [coverSrc, setCoverSrc] = useState<string | null>(null);
   const trip = useRef<{ to: string; hash: string; cover?: string } | null>(null);
   const waiting = useRef<(() => void)[]>([]);
   const [, setTick] = useState(0);
@@ -54,10 +55,9 @@ export function Shell({ children }: { children: ReactNode }) {
     if (trip.current) return;
     trip.current = { to, hash, cover };
     lenis.current?.stop();
-    const c = curtain.current!, img = sheet.current!;
-    img.style.display = cover ? "block" : "none";
+    const c = curtain.current!;
+    setCoverSrc(cover ? asset(`/img/${cover}-ink.webp`) : null);
     const leave = () => push(to);
-    if (cover) img.src = asset(`/img/${cover}-ink.webp`);
     if (calm()) return leave();
     gsap.fromTo(c, { clipPath: "inset(0% 100% 0% 0%)", autoAlpha: 1 }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.85, ease: "cut", onComplete: leave });
   }, [path, push, scrollTo]);
@@ -74,7 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
       scrollTo(t.hash, true);
       document.getElementById("main")?.focus({ preventScroll: true });
       const c = curtain.current!;
-      const open = () => { trip.current = null; lenis.current?.start(); setTick((n) => n + 1); waiting.current.splice(0).forEach((f) => f()); };
+      const open = () => { trip.current = null; setCoverSrc(null); lenis.current?.start(); setTick((n) => n + 1); waiting.current.splice(0).forEach((f) => f()); };
       if (calm()) { gsap.set(c, { autoAlpha: 0 }); return open(); }
       if (t.cover) { gsap.delayedCall(0.12, () => { gsap.set(c, { autoAlpha: 0 }); open(); }); return; }
       gsap.delayedCall(0.15, open);
@@ -116,7 +116,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {playing && <button type="button" autoFocus onClick={() => stopPlay.current()} className="btn btn-inv fixed right-[clamp(20px,3.9vw,72px)] top-4 z-[60]">Stop the film</button>}
       <div ref={curtain} aria-hidden className="pointer-events-auto invisible fixed inset-0 z-[100] bg-char" style={{ clipPath: "inset(0% 100% 0% 0%)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={sheet} alt="" className="absolute inset-0 hidden h-full w-full object-cover" />
+        {coverSrc && <img src={coverSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       </div>
     </Ctx.Provider>
   );
