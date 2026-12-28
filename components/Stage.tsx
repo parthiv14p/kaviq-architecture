@@ -180,7 +180,7 @@ export function Stage() {
     <div ref={root} className="fixed inset-0 h-[100lvh] overflow-hidden bg-char" data-house={state}>
       <canvas ref={canvas} aria-hidden style={{ transform: "scale(1.0001)" }} className={`block h-full w-full transition-opacity duration-700 ${state === "live" ? "opacity-100" : "opacity-0"}`} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {state === "still" && <img ref={photo} src={asset(`/film/${tall ? "tall" : "wide"}/rise-00.webp`)} alt="Vesper House at dusk beside a lake, its glass gable glowing" className="absolute inset-0 h-full w-full object-cover" />}
+      {state === "still" && <img ref={photo} src={asset(`/film/${tall ? "tall" : "wide"}/rise-00.webp`)} alt="KaviQ House at dusk beside a lake, its glass gable glowing" className="absolute inset-0 h-full w-full object-cover" />}
       <div ref={frame} className="pointer-events-none absolute will-change-transform">
         <div className="drawn-first invisible absolute inset-0"><Plan floor="f" view={v} tall={tall} labels={tall ? "numbers" : "names"} sw={tall ? 0.07 : 0.045} onRoom={enter} onPickRoom={pickRoom} room={room?.n ?? pinnedRoom?.n ?? null} solarHour={solarHour} className="h-full w-full" /></div>
         <div className="drawn-ground invisible absolute inset-0"><Plan floor="g" view={v} tall={tall} labels={tall ? "numbers" : "names"} sw={tall ? 0.07 : 0.045} onRoom={enter} onPickRoom={pickRoom} room={room?.n ?? pinnedRoom?.n ?? null} solarHour={solarHour} className="h-full w-full" /></div>
@@ -197,7 +197,7 @@ export function Stage() {
           <line x1="86" y1="50" x2="100" y2="50" stroke="currentColor" strokeWidth="0.55" />
         </svg>
         <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ivory/80 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-char backdrop-blur-sm">
-          EL +9.9M · VESPER HOUSE
+          EL +9.9M · KAVIQ HOUSE
         </span>
       </div>
 

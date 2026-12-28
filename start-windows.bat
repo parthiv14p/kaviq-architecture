@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Vesper House - local server
+title KaviQ House - local server
 cd /d "%~dp0"
 
 where node >nul 2>nul

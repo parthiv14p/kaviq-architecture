@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, type CSSProperties } from "react";
-import { castBoxShadow, computeSolar, VESPER_VOLUMES } from "@/lib/heliodon";
+import { castBoxShadow, computeSolar, HOUSE_VOLUMES } from "@/lib/heliodon";
 
 /* Notes written over the film. Every note is tied to a real point of the model, so it lands on the right spot. --p runs 0 to 1. */
 const lit = (from: number, to: number): CSSProperties => ({ opacity: `clamp(0, calc((var(--p) - ${from}) / ${(to - from).toFixed(3)}), 1)` });
@@ -10,7 +10,7 @@ export function SiteMarks({ tall, solarHour }: { tall: boolean; solarHour?: numb
   const [x0, z0, w, h] = tall ? [-30.5, -48.67, 57, 101.33] : [-41.6, -23.1, 80, 45], f = tall ? 1.75 : 0.98;
   const say = (x: number, y: number, t: string, a: "start" | "middle" | "end" = "middle", d = 0.6) => <text x={x} y={y} fontSize={f} fontWeight="600" textAnchor={a} fill="#F4F1EA" style={lit(d, d + 0.25)}>{t}</text>;
   const solar = useMemo(() => (solarHour !== undefined ? computeSolar(solarHour) : null), [solarHour]);
-  const shadows = useMemo(() => (solar ? VESPER_VOLUMES.map((v) => castBoxShadow(v, solar.shadowPerMetre)) : []), [solar]);
+  const shadows = useMemo(() => (solar ? HOUSE_VOLUMES.map((v) => castBoxShadow(v, solar.shadowPerMetre)) : []), [solar]);
   // Parametric point along the SVG sun arc for live Heliodon scrubbing
   const arcPt = useMemo(() => {
     if (!solar) return null;

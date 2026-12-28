@@ -53,13 +53,13 @@ export function Board({ className = "", hero = "rise-00", id = "b", interactive 
         </div>
       )}
 
-      <div className="tile hero-tile absolute inset-x-0 top-0 h-[28.6%] overflow-hidden" data-from="none"><img src={film(hero)} alt="Vesper House at dusk, seen from the lake" className="h-full w-full object-cover object-[50%_62%]" /></div>
+      <div className="tile hero-tile absolute inset-x-0 top-0 h-[28.6%] overflow-hidden" data-from="none"><img src={film(hero)} alt="KaviQ House at dusk, seen from the lake" className="h-full w-full object-cover object-[50%_62%]" /></div>
       <div className="tile absolute left-[3%] top-[2.1%] w-[40%] text-ivory" data-from="up">
         <p className="text-[5.6cqw] leading-none tracking-[-.05em]">{house.name}</p><p className="mt-[1.1cqw] text-[1.5cqw]">{house.line}</p>
       </div>
 
       <div className="absolute inset-x-[3%] bottom-[2%] top-[30%] grid grid-cols-12 grid-rows-[19.6fr_23.6fr_10.2fr_18.4fr_12.2fr_16fr] gap-x-[1.8cqw] gap-y-[1.15cqw]">
-        <section className="tile col-span-3 min-h-0" data-from="left"><H>Concept</H><p className={T}>{house.concept}</p><p className={`${T} mt-[1cqw] text-graphite`}>Vesper House · KaviQ Architecture Studio.</p></section>
+        <section className="tile col-span-3 min-h-0" data-from="left"><H>Concept</H><p className={T}>{house.concept}</p><p className={`${T} mt-[1cqw] text-graphite`}>KaviQ House · KaviQ Architecture Studio.</p></section>
         <section className="tile col-span-6 min-h-0" data-from="down"><H>Four moves</H><ol className="grid grid-cols-4 gap-[.9cqw]">{moves.map((m, i) => <li key={m.title} className={`transition-all duration-200 ${link && link.moveIdx === i ? "ring-1 ring-clay bg-clay/5 p-[.3cqw] -m-[.3cqw]" : link ? "opacity-45" : ""}`}><Massing at={i + 0.999} className="w-full" /><p className={`${T} mt-[.4cqw] font-semibold`}>{i + 1}. {m.title}</p><p className="text-[1cqw] leading-[1.4] text-graphite">{m.text}</p></li>)}</ol></section>
         <section className="tile col-span-3 min-h-0" data-from="right"><div className="relative h-full overflow-hidden"><H>Site plan</H><SitePlan view="-40 -30 78 62" className="w-full" /><North className="absolute right-0 top-[.5cqw] h-[2.6cqw] w-[2.6cqw]" />{link && <span aria-hidden className="absolute h-[1.2cqw] w-[1.2cqw] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-clay bg-clay/30" style={{ left: `${link.siteX}%`, top: `${link.siteY}%` }} />}</div></section>
 

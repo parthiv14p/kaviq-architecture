@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { studio } from "@/lib/content";
 import { usePathname } from "@/lib/router";
-import { isSoundOn, playSheetTick, subscribeSound, toggleSound } from "@/lib/sound";
+import { ensureSoundAwake, isSoundOn, playSheetTick, subscribeSound, toggleSound } from "@/lib/sound";
+import { KaviQMark } from "./BrandMark";
 import { A, useSite } from "./Shell";
 
 const items = [
@@ -22,7 +23,10 @@ export function Header() {
 
   useEffect(() => {
     setSound(isSoundOn());
-    return subscribeSound(setSound);
+    const unsub = subscribeSound(setSound);
+    const wake = () => ensureSoundAwake();
+    window.addEventListener("pointerdown", wake, { passive: true });
+    return () => { unsub(); window.removeEventListener("pointerdown", wake); };
   }, []);
 
   // Take the colour of whatever is underneath using rAF without polling intervals
@@ -77,7 +81,7 @@ export function Header() {
   return (
     <>
       <header ref={bar} className="site-bar gutter fixed inset-x-0 top-0 z-50 flex items-center justify-between py-3" onFocus={() => { if (bar.current) bar.current.dataset.away = "false"; }}>
-        <A href="/" onClick={() => playSheetTick(0.6)} className="tap text-[1.2rem] font-semibold tracking-[-0.03em]">{studio.name}</A>
+        <A href="/" onClick={() => playSheetTick(0.6)} className="tap gap-2.5 text-[1.2rem] font-semibold tracking-[-0.03em]"><KaviQMark className="h-6 w-6 shrink-0" /><span>{studio.name}</span></A>
         <nav aria-label="Main" className="hidden items-center gap-7 text-[0.95rem] font-medium md:flex">
           {items.map(([t, h]) => <A key={t} href={h} onClick={() => playSheetTick(0.6)} className="tap"><span className="link link-off">{t}</span></A>)}
           <span className="h-4 w-px bg-current opacity-20" aria-hidden />
@@ -90,7 +94,7 @@ export function Header() {
       </header>
       <dialog ref={menu} aria-label="Menu" className="lightbox" onClose={() => { setOpen(false); hold(false); }}>
         <div className="gutter flex h-full flex-col justify-between py-3 pb-10">
-          <div className="flex items-center justify-between"><span className="text-[1.2rem] font-semibold tracking-[-0.03em]">{studio.name}</span><button type="button" className="tap px-1 font-medium" onClick={() => setOpen(false)}>Close</button></div>
+          <div className="flex items-center justify-between"><span className="inline-flex items-center gap-2.5 text-[1.2rem] font-semibold tracking-[-0.03em]"><KaviQMark className="h-6 w-6" /><span>{studio.name}</span></span><button type="button" className="tap px-1 font-medium" onClick={() => setOpen(false)}>Close</button></div>
           <nav aria-label="Menu" className="flex flex-col">
             {items.map(([t, h]) => <A key={t} href={h} onClick={() => { setOpen(false); playSheetTick(0.7); }} className="border-b border-graphite py-3 text-[2.4rem] leading-tight tracking-[-0.045em]">{t}</A>)}
           </nav>

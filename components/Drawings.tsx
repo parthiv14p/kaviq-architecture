@@ -1,6 +1,6 @@
 "use client";
 import { memo, useMemo } from "react";
-import { castBoxShadow, computeSolar, VESPER_VOLUMES } from "@/lib/heliodon";
+import { castBoxShadow, computeSolar, HOUSE_VOLUMES } from "@/lib/heliodon";
 import { layers as build, rooms, type Room } from "@/lib/house";
 import plan from "@/lib/plan.json";
 
@@ -17,12 +17,12 @@ export const Plan = memo(function Plan({ floor, view, tall, labels = "names", sw
   const shadowPaths = useMemo(() => {
     if (solarHour === undefined) return [];
     const { shadowPerMetre } = computeSolar(solarHour);
-    const vols = floor === "g" ? VESPER_VOLUMES : [VESPER_VOLUMES[3], VESPER_VOLUMES[5]];
+    const vols = floor === "g" ? HOUSE_VOLUMES : [HOUSE_VOLUMES[3], HOUSE_VOLUMES[5]];
     return vols.map((v) => castBoxShadow(v, shadowPerMetre));
   }, [floor, solarHour]);
   const activeRoom = highlightRoom ?? room ?? null;
   return (
-    <svg viewBox={view.join(" ")} preserveAspectRatio={fit} className={className} role="img" aria-label={floor === "g" ? "Ground floor plan of Vesper House" : "First floor plan of Vesper House"}>
+    <svg viewBox={view.join(" ")} preserveAspectRatio={fit} className={className} role="img" aria-label={floor === "g" ? "Ground floor plan of KaviQ House" : "First floor plan of KaviQ House"}>
       <rect x="-200" y="-200" width="400" height="400" fill={bg} />
       {land && <Land sw={sw} />}
       <path d={p.out} fill={bg} stroke={G} strokeWidth={sw * 0.8} />
@@ -73,7 +73,7 @@ export function SitePlan({ view, sw = 0.09, className, solarHour }: { view: stri
   const shadows = useMemo(() => {
     if (solarHour === undefined) return [];
     const { shadowPerMetre } = computeSolar(solarHour);
-    return VESPER_VOLUMES.map((v) => castBoxShadow(v, shadowPerMetre));
+    return HOUSE_VOLUMES.map((v) => castBoxShadow(v, shadowPerMetre));
   }, [solarHour]);
   return (
     <svg viewBox={view} className={className} role="img" aria-label="Site plan: the house between forest and lake">

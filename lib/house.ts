@@ -4,7 +4,7 @@
  * Areas and heights are measured from the 3D model.
  */
 export const house = {
-  name: "Vesper House",
+  name: "KaviQ House",
   kind: "Concept project",
   line: "A lakeside home for a large family, imagined by the studio.",
   concept: "Three simple shapes stand around a courtyard: a long wing for living, a tall hall for gathering and a timber box for sleeping. Each one is turned to the water, so the evening light reaches every main room.",
@@ -100,8 +100,8 @@ export const climate = [
 
 /** How the studio works. Edit the words to match your own service. */
 export const stages = [
-  { title: "Draw it before anyone digs.", text: "We study the rock, the wind and the view, then draw the house around them. You see plans, sections and a model you can walk through.", gives: ["Site study", "Concept drawings", "3D model"], img: "build-00", alt: "Pencil drawing of Vesper House on its lake shore" },
-  { title: "Get the bones right.", text: "Walls and floors go up under scaffolding. We visit at every level and check the work against the drawings.", gives: ["Construction drawings", "Site visits", "Cost checks"], img: "build-04", alt: "Vesper House half built, with scaffolding around its walls" },
-  { title: "Close it, then line it.", text: "Roof, glass and timber keep the weather out. Inside, joinery and stone follow the same lines we drew first.", gives: ["Material samples", "Joinery drawings", "Lighting plan"], img: "build-06", alt: "Vesper House complete, before the lights are on" },
-  { title: "Turn on the lights.", text: "We walk every room with you, settle the last details and hand over the full set of drawings.", gives: ["Final walk-through", "Handover file", "Finished board"], img: "rise-00", alt: "Vesper House at dusk with warm light in every room" },
+  { title: "Draw it before anyone digs.", text: "We study the rock, the wind and the view, then draw the house around them. You see plans, sections and a model you can walk through.", gives: ["Site study", "Concept drawings", "3D model"], img: "build-00", alt: "Pencil drawing of KaviQ House on its lake shore" },
+  { title: "Get the bones right.", text: "Walls and floors go up under scaffolding. We visit at every level and check the work against the drawings.", gives: ["Construction drawings", "Site visits", "Cost checks"], img: "build-04", alt: "KaviQ House half built, with scaffolding around its walls" },
+  { title: "Close it, then line it.", text: "Roof, glass and timber keep the weather out. Inside, joinery and stone follow the same lines we drew first.", gives: ["Material samples", "Joinery drawings", "Lighting plan"], img: "build-06", alt: "KaviQ House complete, before the lights are on" },
+  { title: "Turn on the lights.", text: "We walk every room with you, settle the last details and hand over the full set of drawings.", gives: ["Final walk-through", "Handover file", "Finished board"], img: "rise-00", alt: "KaviQ House at dusk with warm light in every room" },
 ];

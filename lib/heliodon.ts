@@ -77,8 +77,8 @@ export function castBoxShadow(
   return "M" + hull.map(([x, z]) => `${x.toFixed(2)} ${z.toFixed(2)}`).join("L") + "Z";
 }
 
-/** Main Vesper House volumetric blocks for casting CAD solar shadows [x0, x1, z0, z1, heightM] */
-export const VESPER_VOLUMES: readonly [number, number, number, number, number][] = [
+/** Main KaviQ House volumetric blocks for casting CAD solar shadows [x0, x1, z0, z1, heightM] */
+export const HOUSE_VOLUMES: readonly [number, number, number, number, number][] = [
   [-23.4, -4.5, -15.5, -11.1, 3.5], // North wing
   [-23.4, -20.6, -11.1, -3.2, 3.5], // West gallery link
   [-23.4, -4.5, -3.2, 3.6, 3.5], // South living wing

@@ -1,12 +1,20 @@
 "use client";
 import { studio } from "@/lib/content";
+import { house } from "@/lib/house";
+import { KaviQMark } from "./BrandMark";
 import { A } from "./Shell";
 export function Footer() {
   const social = [["Instagram", studio.instagram], ["LinkedIn", studio.linkedin]].filter(([, u]) => u);
   return (
     <footer data-tone="char" className="relative bg-char text-ivory">
       <div className="gutter grid gap-10 border-t border-graphite pb-10 pt-16 md:grid-cols-12">
-        <p className="max-w-[34ch] text-lead md:col-span-5">{studio.about}</p>
+        <div className="max-w-[34ch] md:col-span-5">
+          <div className="mb-4 inline-flex items-center gap-3">
+            <KaviQMark className="h-8 w-8 shrink-0" />
+            <span className="font-mono text-[0.76rem] uppercase tracking-[0.08em] text-sand">{house.name}</span>
+          </div>
+          <p className="text-lead">{studio.about}</p>
+        </div>
         <nav aria-label="Footer" className="flex flex-col items-start md:col-span-3">
           {[["Projects Archive", "/projects"], ["Featured Works", "/#projects"], ["Approach", "/#studio"], ["Board", "/#board"], ["How we work", "/#process"], ["Services", "/#services"], ["Contact", "/contact"]].map(([t, h]) => <A key={t} href={h} className="tap"><span className="link link-off">{t}</span></A>)}
         </nav>

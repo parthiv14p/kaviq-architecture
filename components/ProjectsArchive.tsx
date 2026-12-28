@@ -135,7 +135,7 @@ export function ProjectsArchive() {
         <div className="mt-16 flex flex-wrap items-center justify-between gap-6 border border-char/20 bg-white p-8">
           <div>
             <p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-clay">Featured Concept Study</p>
-            <p className="mt-1 text-title">Vesper House — interactive film, plans & A1 board</p>
+            <p className="mt-1 text-title">KaviQ House — interactive film, plans & A1 board</p>
           </div>
           <div className="flex flex-wrap gap-4">
             <A href="/" className="btn">Open Interactive Story</A>

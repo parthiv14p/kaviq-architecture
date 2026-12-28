@@ -11,7 +11,7 @@ import { useSite } from "./Shell";
 import { useTilt } from "./tilt";
 
 /** The stand-alone preview cannot hand out files, so the link appears only on the real site. */
-const PDF = process.env.NEXT_PUBLIC_BASE_PATH === "." ? "" : "/board/vesper-house-board.pdf";
+const PDF = process.env.NEXT_PUBLIC_BASE_PATH === "." ? "" : "/board/kaviq-house-board.pdf";
 
 /** Empty lengths of page that scroll the film along. What they show is described for screen readers. */
 export function Chapters() {

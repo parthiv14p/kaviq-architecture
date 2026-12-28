@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: { default: `${studio.name}, architecture and spatial design`, template: `%s, ${studio.name}` },
   description: "A contemporary architectural practice shaping meaningful spaces through light, material and context.",
-  openGraph: { type: "website", siteName: studio.name, images: [{ url: "/img/og.jpg", width: 1200, height: 630, alt: "KaviQ Architecture — Vesper House" }] },
+  icons: { icon: "/icon.svg", apple: "/img/icon-512.png" },
+  openGraph: { type: "website", siteName: studio.name, images: [{ url: "/img/og.jpg", width: 1200, height: 630, alt: "KaviQ Architecture — KaviQ House" }] },
   twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#F4F1EA", width: "device-width", initialScale: 1 };
