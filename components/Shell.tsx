@@ -5,7 +5,6 @@ import { asset } from "@/lib/asset";
 import { calm, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { url, usePathname, usePush } from "@/lib/router";
 import { Header } from "./Header";
-import { MotionNotice } from "./MotionChoice";
 
 type Go = (href: string, cover?: string) => void;
 type Site = { go: Go; onEnter: (run: () => void) => void; hold: (on: boolean) => void; /** glide to a height on the page */ to: (y: number) => void; /** run through the whole story by itself */ play: () => void };
@@ -115,7 +114,6 @@ export function Shell({ children }: { children: ReactNode }) {
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <Pointer />
       {playing && <button type="button" autoFocus onClick={() => stopPlay.current()} className="btn btn-inv fixed right-[clamp(20px,3.9vw,72px)] top-4 z-[60]">Stop the film</button>}
-      <MotionNotice />
       <div ref={curtain} aria-hidden className="pointer-events-auto invisible fixed inset-0 z-[100] bg-char" style={{ clipPath: "inset(0% 100% 0% 0%)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img ref={sheet} alt="" className="absolute inset-0 hidden h-full w-full object-cover" />

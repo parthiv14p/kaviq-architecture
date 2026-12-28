@@ -11,5 +11,5 @@ if (typeof window !== "undefined") {
   CustomEase.create("cut", "0.65,0,0.2,1"); // the one curve used across the site
   ScrollTrigger.config({ ignoreMobileResize: true });
 }
-export const calm = () => typeof window !== "undefined" && document.documentElement.hasAttribute("data-calm");
+export const calm = () => false;
 export { gsap, ScrollTrigger, SplitText, useGSAP };
