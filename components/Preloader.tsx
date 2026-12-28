@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { house } from "@/lib/house";
 import { calm } from "@/lib/motion";
 import { KaviQMark } from "./BrandMark";
@@ -35,32 +35,65 @@ export function Preloader({
   const [exiting, setExiting] = useState(false);
   const [hidden, setHidden] = useState(false);
 
+  const latestRef = useRef({ progress, ready, onDone });
+  const curRef = useRef(0);
+  const finishedRef = useRef(false);
+
+  useEffect(() => {
+    latestRef.current = { progress, ready, onDone };
+  }, [progress, ready, onDone]);
+
   useEffect(() => {
     if (calm()) {
       setPct(100);
       setHidden(true);
-      onDone();
+      latestRef.current.onDone();
       return;
     }
+
     let raf = 0;
-    let cur = 0;
-    const minWait = performance.now() + 950;
+    let hideTimer = 0;
+    const start = performance.now();
+    const minWait = start + 950;
+    const maxWait = start + 4200;
+
+    const finish = () => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      setPct(100);
+      setExiting(true);
+      latestRef.current.onDone();
+      hideTimer = window.setTimeout(() => setHidden(true), 760);
+    };
+
     const tick = () => {
-      const target = ready ? 100 : Math.min(92, Math.max(24, Math.round(progress * 92)));
-      cur += Math.max(0.75, (target - cur) * 0.09);
-      if (ready && cur > 99.0 && performance.now() >= minWait) {
-        setPct(100);
-        setExiting(true);
-        onDone();
-        window.setTimeout(() => setHidden(true), 760);
+      if (finishedRef.current) return;
+      const now = performance.now();
+      const { progress: p, ready: r } = latestRef.current;
+      const isReady = r || now >= maxWait;
+      const target = isReady ? 100 : Math.min(94, Math.max(18, Math.round(p * 94)));
+      const stepScale = isReady ? 0.16 : 0.09;
+      const minStep = isReady ? 2.2 : 0.65;
+      curRef.current = Math.min(100, curRef.current + Math.max(minStep, (target - curRef.current) * stepScale));
+
+      if (isReady && curRef.current >= 99.0 && now >= minWait) {
+        finish();
         return;
       }
-      setPct(Math.min(ready && performance.now() < minWait ? 98 : 100, Math.round(cur)));
+
+      setPct(Math.min(isReady && now < minWait ? 98 : 100, Math.round(curRef.current)));
       raf = requestAnimationFrame(tick);
     };
+
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [progress, ready, onDone]);
+    const safetyTimer = window.setTimeout(finish, 5200);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(safetyTimer);
+      if (hideTimer) window.clearTimeout(hideTimer);
+    };
+  }, []);
 
   if (hidden) return null;
 
@@ -70,7 +103,7 @@ export function Preloader({
     <div
       role="status"
       aria-label={`Loading ${house.name}: ${pct}%`}
-      className="pointer-events-auto fixed inset-0 z-[110] overflow-hidden text-ivory"
+      className={`${exiting ? "pointer-events-none" : "pointer-events-auto"} fixed inset-0 z-[110] overflow-hidden text-ivory`}
     >
       {/* Left & right vellum drafting blades splitting apart cleanly on completion */}
       <div

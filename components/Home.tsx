@@ -20,9 +20,18 @@ export function Home() {
   const [loadPct, setLoadPct] = useState(0);
   const [stageReady, setStageReady] = useState(false);
 
+  const handleLoadProgress = useCallback((p: number, r: boolean) => {
+    setLoadPct((prev) => (p > prev ? p : prev));
+    if (r) setStageReady(true);
+  }, []);
+
+  const handlePreloaderDone = useCallback(() => {
+    window.dispatchEvent(new Event("stage-open"));
+  }, []);
+
   return (
     <>
-      <Stage onLoadProgress={(p, r) => { setLoadPct(p); if (r) setStageReady(true); }} />
+      <Stage onLoadProgress={handleLoadProgress} />
       <ScaleRuler />
       <div className="pointer-events-none relative z-10 [&>*:not([data-chapter])]:pointer-events-auto">
         <Hero /><Chapters /><Moves /><Materials /><Eaves /><BoardStory /><Gallery /><Stages /><Services /><Figures /><Closing /><Footer />
@@ -30,7 +39,7 @@ export function Home() {
       <Preloader
         progress={loadPct}
         ready={stageReady}
-        onDone={() => window.dispatchEvent(new Event("stage-open"))}
+        onDone={handlePreloaderDone}
       />
     </>
   );
