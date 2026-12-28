@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { asset } from "@/lib/asset";
+import { BRAND } from "@/lib/brand";
 import { area, climate, house, interiors, layers, materials, moves, rooms, type Room } from "@/lib/house";
 import { playSheetTick } from "@/lib/sound";
 import { Detail, Icon, Massing, North, Plan, SitePlan } from "./Drawings";
@@ -45,7 +47,14 @@ export function Board({ className = "", hero = "rise-00", id = "b", interactive 
           <button
             type="button"
             aria-pressed={redline}
-            onClick={() => { setRedline((r) => !r); playSheetTick(0.8); }}
+            onClick={() => {
+              setRedline((r) => {
+                const next = !r;
+                trackEvent("board_redline_toggle", { enabled: next });
+                return next;
+              });
+              playSheetTick(0.8);
+            }}
             className={`border px-[1.2cqw] py-[.45cqw] font-mono text-[1cqw] uppercase tracking-[0.06em] transition-colors ${redline ? "border-clay bg-clay text-ivory" : "border-ivory/60 bg-char/75 text-ivory hover:bg-char"}`}
           >
             {redline ? "Redline Notes: On" : "Redline Notes"}
@@ -59,7 +68,7 @@ export function Board({ className = "", hero = "rise-00", id = "b", interactive 
       </div>
 
       <div className="absolute inset-x-[3%] bottom-[2%] top-[30%] grid grid-cols-12 grid-rows-[19.6fr_23.6fr_10.2fr_18.4fr_12.2fr_16fr] gap-x-[1.8cqw] gap-y-[1.15cqw]">
-        <section className="tile col-span-3 min-h-0" data-from="left"><H>Concept</H><p className={T}>{house.concept}</p><p className={`${T} mt-[1cqw] text-graphite`}>KaviQ House · KaviQ Architecture Studio.</p></section>
+        <section className="tile col-span-3 min-h-0" data-from="left"><H>Concept</H><p className={T}>{house.concept}</p><p className={`${T} mt-[1cqw] text-graphite`}>{BRAND.featured.name} · {BRAND.legalName}.</p></section>
         <section className="tile col-span-6 min-h-0" data-from="down"><H>Four moves</H><ol className="grid grid-cols-4 gap-[.9cqw]">{moves.map((m, i) => <li key={m.title} className={`transition-all duration-200 ${link && link.moveIdx === i ? "ring-1 ring-clay bg-clay/5 p-[.3cqw] -m-[.3cqw]" : link ? "opacity-45" : ""}`}><Massing at={i + 0.999} className="w-full" /><p className={`${T} mt-[.4cqw] font-semibold`}>{i + 1}. {m.title}</p><p className="text-[1cqw] leading-[1.4] text-graphite">{m.text}</p></li>)}</ol></section>
         <section className="tile col-span-3 min-h-0" data-from="right"><div className="relative h-full overflow-hidden"><H>Site plan</H><SitePlan view="-40 -30 78 62" className="w-full" /><North className="absolute right-0 top-[.5cqw] h-[2.6cqw] w-[2.6cqw]" />{link && <span aria-hidden className="absolute h-[1.2cqw] w-[1.2cqw] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-clay bg-clay/30" style={{ left: `${link.siteX}%`, top: `${link.siteY}%` }} />}</div></section>
 

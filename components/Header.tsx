@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { BRAND } from "@/lib/brand";
 import { studio } from "@/lib/content";
 import { usePathname } from "@/lib/router";
 import { ensureSoundAwake, isSoundOn, playSheetTick, subscribeSound, toggleSound } from "@/lib/sound";
@@ -105,7 +106,7 @@ export function Header() {
           </A>
           <span className="mx-3 hidden h-3.5 w-px bg-current opacity-20 xl:inline-block" aria-hidden />
           <span className="hidden font-mono text-[0.65rem] uppercase tracking-[0.09em] opacity-65 xl:inline">
-            Studio · EL +9.9 M
+            {BRAND.featured.datumLabel}
           </span>
         </div>
 
@@ -207,7 +208,7 @@ export function Header() {
           <div className="flex flex-wrap items-end justify-between gap-4 border-t border-graphite/60 pt-4 font-mono text-[0.72rem] uppercase tracking-[0.07em] text-sand">
             <div>
               <p className="text-ivory">{studio.email}</p>
-              <p className="mt-0.5 text-stone">{studio.igHandle} · kaviqstudio.vercel.app</p>
+              <p className="mt-0.5 text-stone">{studio.igHandle} · {BRAND.websiteHost}</p>
             </div>
             <A href="/contact" onClick={() => setOpen(false)} className="btn btn-inv !min-h-[40px] !px-4 text-[0.8rem]">
               Start a Project →

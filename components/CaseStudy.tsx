@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import type { Project } from "@/lib/content";
 import { calm, gsap, useGSAP } from "@/lib/motion";
 import { Drift, Img } from "./CutImage";
@@ -10,9 +11,17 @@ import { A, useSite } from "./Shell";
 export function CaseStudy({ p, next, prev }: { p: Project; next: Project; prev: Project }) {
   const root = useRef<HTMLDivElement>(null), { onEnter } = useSite();
   const [box, setBox] = useState<number | null>(null);
+  const heroPhoto = p.images?.hero || `${p.slug}-hero`;
+  const heroInk = p.images?.heroInk || `${p.slug}-hero-ink`;
+  const altPhoto = p.images?.alt || `${p.slug}-alt`;
+  const planImg = p.images?.plan || `${p.slug}-plan`;
+  const secImg = p.images?.sec || `${p.slug}-sec`;
   const gallery = [
-    { name: `${p.slug}-hero`, alt: p.alts.hero, wide: true }, { name: `${p.slug}-alt`, alt: p.alts.second, wide: false },
-    { name: `${p.slug}-hero-ink`, alt: `Line drawing: ${p.alts.hero}`, wide: true }, { name: `${p.slug}-plan`, alt: `Floor plan of ${p.title}`, wide: true }, { name: `${p.slug}-sec`, alt: `Section through ${p.title}`, wide: true },
+    { name: heroPhoto, alt: p.alts.hero, wide: true },
+    { name: altPhoto, alt: p.alts.second, wide: false },
+    { name: heroInk, alt: `Line drawing: ${p.alts.hero}`, wide: true },
+    { name: planImg, alt: `Floor plan of ${p.title}`, wide: true },
+    { name: secImg, alt: `Section through ${p.title}`, wide: true },
   ];
 
   useGSAP((_, safe) => {
@@ -37,8 +46,8 @@ export function CaseStudy({ p, next, prev }: { p: Project; next: Project; prev: 
     <div ref={root}>
       <section data-tone="clear" className="relative h-svh">
         <div className="case-hero cut h-full w-full">
-          <Img name={`${p.slug}-hero-ink`} alt="" eager className="fill" />
-          <div className="lit"><Img name={`${p.slug}-hero`} alt={p.alts.hero} eager className="fill" /></div>
+          <Img name={heroInk} alt="" eager className="fill" />
+          <div className="lit"><Img name={heroPhoto} alt={p.alts.hero} eager className="fill" /></div>
           <span className="edge" aria-hidden />
         </div>
         <h1 className="case-title gutter absolute inset-x-0 top-[clamp(76px,12svh,120px)] text-[clamp(2.8rem,8.4vw,10rem)] leading-[0.98] tracking-[-0.06em]">{p.title}</h1>
@@ -51,10 +60,10 @@ export function CaseStudy({ p, next, prev }: { p: Project; next: Project; prev: 
         <Lines as="p" className="text-heading md:col-span-8 md:col-start-5">{p.intro}</Lines>
       </section>
 
-      <Sheet name={`${p.slug}-sec`} title="The idea" text={p.concept} note={p.sectionNote} alt={`Section through ${p.title}. Everything in black has been cut through.`} />
+      <Sheet name={secImg} title="The idea" text={p.concept} note={p.sectionNote} alt={`Section through ${p.title}. Everything in black has been cut through.`} />
 
       <section data-tone="ivory" className="gutter grid items-center gap-y-10 bg-ivory py-[16svh] md:grid-cols-12 md:gap-x-6">
-        <Drift name={`${p.slug}-alt`} alt={p.alts.second} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/5] md:col-span-6" />
+        <Drift name={altPhoto} alt={p.alts.second} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/5] md:col-span-6" />
         <div className="md:col-span-5 md:col-start-8"><Lines className="text-heading">How it developed</Lines><p className="mt-6 max-w-[44ch] text-lead">{p.process}</p></div>
       </section>
 
@@ -69,7 +78,7 @@ export function CaseStudy({ p, next, prev }: { p: Project; next: Project; prev: 
         </ul>
       </section>
 
-      <Sheet name={`${p.slug}-plan`} title="The plan" text={p.planNote} alt={`Floor plan of ${p.title}, cut at eye level. Walls are shown in black.`} flip />
+      <Sheet name={planImg} title="The plan" text={p.planNote} alt={`Floor plan of ${p.title}, cut at eye level. Walls are shown in black.`} flip />
 
       <section data-tone="ivory" className="gutter bg-ivory pb-[18svh]">
         <Lines className="text-heading">All images</Lines>
@@ -105,24 +114,42 @@ function Sheet({ name, title, text, note, alt, flip }: { name: string; title: st
   );
 }
 
-/** The visitor's own line between drawing and building. */
+/** Interactive Render-vs-Built / Drawing-vs-Building split wipe slider. */
 function Compare({ p }: { p: Project }) {
   const root = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
+  const trackedRef = useRef(false);
+  const beforeLabel = p.compare?.beforeLabel || "Architectural Line Study";
+  const afterLabel = p.compare?.afterLabel || "Finished Spatial Build";
+  const beforeImg = p.compare?.beforeImg || p.images?.heroInk || `${p.slug}-hero-ink`;
+  const afterImg = p.compare?.afterImg || p.images?.hero || `${p.slug}-hero`;
+
   useGSAP(() => {
     const el = root.current!, i = input.current!, o = { c: 50 };
     const paint = () => { el.style.setProperty("--c", String(o.c)); i.value = String(o.c); };
     paint();
     if (!calm()) gsap.fromTo(o, { c: 96 }, { c: 50, duration: 1.6, ease: "cut", onUpdate: paint, scrollTrigger: { trigger: el, start: "top 45%" } });
-    const set = () => { gsap.killTweensOf(o); o.c = Number(i.value); el.style.setProperty("--c", i.value); };
+    const set = () => {
+      gsap.killTweensOf(o);
+      o.c = Number(i.value);
+      el.style.setProperty("--c", i.value);
+      if (!trackedRef.current) {
+        trackedRef.current = true;
+        trackEvent("case_study_wipe", { slug: p.slug });
+      }
+    };
     i.addEventListener("input", set); return () => i.removeEventListener("input", set);
   }, { scope: root });
   return (
-    <section data-tone="clear" aria-label="Compare the drawing with the building" className="relative">
+    <section data-tone="clear" aria-label="Compare the drawing or render with the finished building" className="relative">
       <div ref={root} className="cut aspect-[4/5] w-full md:aspect-auto md:h-svh">
-        <Img name={`${p.slug}-hero-ink`} alt={`Line drawing of ${p.title}`} className="fill" />
-        <div className="lit"><Img name={`${p.slug}-hero`} alt={p.alts.hero} className="fill" /></div>
+        <Img name={beforeImg} alt={`${beforeLabel}: ${p.title}`} className="fill" />
+        <div className="lit"><Img name={afterImg} alt={`${afterLabel}: ${p.title}`} className="fill" /></div>
         <span className="edge" aria-hidden />
-        <input ref={input} type="range" min="0" max="100" step="0.1" defaultValue="50" aria-label="Move the line between drawing and building" className="range" style={{ left: -24, width: "calc(100% + 48px)" }} />
+        <input ref={input} type="range" min="0" max="100" step="0.1" defaultValue="50" aria-label="Move the line between drawing or render and finished building" className="range" style={{ left: -24, width: "calc(100% + 48px)" }} />
+      </div>
+      <div aria-hidden className="pointer-events-none gutter absolute inset-x-0 bottom-6 z-20 flex flex-wrap items-center justify-between gap-2 font-mono text-[0.68rem] uppercase tracking-[0.09em]">
+        <span className="border border-char/25 bg-ivory/88 px-3 py-1 text-char backdrop-blur-sm">← {beforeLabel}</span>
+        <span className="border border-ivory/35 bg-char/78 px-3 py-1 text-ivory backdrop-blur-sm">{afterLabel} →</span>
       </div>
     </section>
   );

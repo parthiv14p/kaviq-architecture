@@ -1,11 +1,14 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
+import { BRAND } from "@/lib/brand";
 import { figures, services } from "@/lib/content";
 import { house } from "@/lib/house";
 import { calm, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { isSoundOn, subscribeSound, toggleSound } from "@/lib/sound";
 import { Img, src } from "./CutImage";
 import { Preloader } from "./Preloader";
+import { PracticeTrust } from "./PracticeTrust";
 import { Footer } from "./Footer";
 import { BoardStory, Chapters, Eaves, Materials, Moves } from "./House";
 import { Stage } from "./Stage";
@@ -34,7 +37,7 @@ export function Home() {
       <Stage onLoadProgress={handleLoadProgress} />
       <ScaleRuler />
       <div className="pointer-events-none relative z-10 [&>*:not([data-chapter])]:pointer-events-auto">
-        <Hero /><Chapters /><Moves /><Materials /><Eaves /><BoardStory /><Gallery /><Stages /><Services /><Figures /><Closing /><Footer />
+        <Hero /><Chapters /><Moves /><Materials /><Eaves /><BoardStory /><Gallery /><Stages /><Services /><Figures /><PracticeTrust /><Closing /><Footer />
       </div>
       <Preloader
         progress={loadPct}
@@ -64,8 +67,8 @@ function Hero() {
         <div className="gutter absolute inset-x-0 bottom-0 pb-[clamp(28px,6svh,72px)] text-ivory"><Focus on={part === 2} className="text-heading" lines={[{ text: "From the first line", className: "font-light" }, { text: "to the last light." }]} /></div>
         <div data-on="false" className="hero-day gutter absolute inset-x-0 bottom-0 flex justify-end pb-[clamp(10px,3svh,36px)] text-ivory opacity-0 transition-opacity duration-500 data-[on=true]:opacity-100 motion-reduce:hidden"><DayDial hours={3} read={hour} className="w-[min(30rem,38vw)] max-md:mb-[16svh] max-md:w-full" /></div>
         <div className="hero-foot gutter absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,rgb(244_241_234/.94)_30%,transparent)] pt-[14svh] flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-[clamp(18px,3.6svh,40px)]">
-          <div className="pointer-events-auto flex flex-wrap items-center gap-x-7 gap-y-2"><A href="/#projects" className="btn">Explore Projects</A><button type="button" onClick={() => { if (!isSoundOn()) void toggleSound(true); play(); }} className="tap gap-2.5 font-semibold motion-reduce:hidden"><svg aria-hidden viewBox="0 0 12 14" className="h-3.5 w-3" fill="currentColor"><path d="M0 0l12 7-12 7z" /></svg><span className="link">Play the film</span></button><button type="button" onClick={() => window.dispatchEvent(new Event("film-capture-4k"))} className="tap gap-2 font-mono text-[0.76rem] uppercase tracking-[0.06em] text-graphite hover:text-char"><span className="link">Save 4K Plate</span></button><button type="button" onClick={() => void toggleSound()} className="tap gap-2 font-mono text-[0.78rem] uppercase tracking-[0.06em] text-graphite hover:text-char"><span className={`h-2 w-2 rounded-full ${sound ? "bg-clay" : "bg-stone"}`} /><span>{sound ? "Sound On" : "Enable Sound"}</span></button><A href="/#board" className="tap font-semibold"><span className="link">See the finished board</span></A></div>
-          <p className="max-w-[30ch] text-note md:text-right">{house.name}, a concept project. <span className="hidden [@media(hover:hover)]:md:inline">Move over the drawing to see it finished. </span>Scroll to build it, then take it apart.</p>
+          <div className="pointer-events-auto flex flex-wrap items-center gap-x-7 gap-y-2"><A href="/#projects" className="btn">Explore Projects</A><button type="button" onClick={() => { trackEvent("play_film"); if (!isSoundOn()) void toggleSound(true); play(); }} className="tap gap-2.5 font-semibold motion-reduce:hidden"><svg aria-hidden viewBox="0 0 12 14" className="h-3.5 w-3" fill="currentColor"><path d="M0 0l12 7-12 7z" /></svg><span className="link">Play the film</span></button><button type="button" onClick={() => { trackEvent("save_4k_plate"); window.dispatchEvent(new Event("film-capture-4k")); }} className="tap gap-2 font-mono text-[0.76rem] uppercase tracking-[0.06em] text-graphite hover:text-char"><span className="link">Save 4K Plate</span></button><button type="button" onClick={() => void toggleSound()} className="tap gap-2 font-mono text-[0.78rem] uppercase tracking-[0.06em] text-graphite hover:text-char"><span className={`h-2 w-2 rounded-full ${sound ? "bg-clay" : "bg-stone"}`} /><span>{sound ? "Sound On" : "Enable Sound"}</span></button><A href="/#board" className="tap font-semibold"><span className="link">See the finished board</span></A></div>
+          <p className="max-w-[30ch] text-note md:text-right">{house.name}, {BRAND.featured.kind.toLowerCase()}. <span className="hidden [@media(hover:hover)]:md:inline">Move over the drawing to see it finished. </span>Scroll to build it, then take it apart.</p>
         </div>
       </div>
     </section>

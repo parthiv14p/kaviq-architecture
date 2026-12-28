@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
-import { projects } from "@/lib/content";
+import { trackEvent } from "@/lib/analytics";
+import { BRAND } from "@/lib/brand";
+import { projects as defaultProjects, type Project } from "@/lib/content";
 import { playSheetTick } from "@/lib/sound";
 import { Img } from "./CutImage";
 import { Footer } from "./Footer";
@@ -9,12 +11,12 @@ import { A } from "./Shell";
 
 const TYPES = ["All", "Residential", "Institutional", "Interior", "Hospitality"] as const;
 
-export function ProjectsArchive() {
+export function ProjectsArchive({ items = defaultProjects }: { items?: Project[] }) {
   const [filter, setFilter] = useState<(typeof TYPES)[number]>("All");
 
   const filtered = useMemo(
-    () => (filter === "All" ? projects : projects.filter((p) => p.type === filter)),
-    [filter]
+    () => (filter === "All" ? items : items.filter((p) => p.type === filter)),
+    [filter, items]
   );
 
   const peekInk = (e: React.PointerEvent<HTMLElement>) => {
@@ -48,6 +50,7 @@ export function ProjectsArchive() {
                   onClick={() => {
                     setFilter(t);
                     playSheetTick(0.65);
+                    trackEvent("projects_filter", { typology: t });
                   }}
                   className={`border px-4 py-2 font-mono text-[0.78rem] uppercase tracking-[0.06em] transition-colors ${
                     active
@@ -73,7 +76,7 @@ export function ProjectsArchive() {
                 className="relative block aspect-[16/10] w-full overflow-hidden bg-char/5"
               >
                 <Img
-                  name={`${p.slug}-hero`}
+                  name={p.images?.hero || `${p.slug}-hero`}
                   alt={p.alts.hero}
                   sizes="(min-width: 768px) 46vw, 100vw"
                   eager={i < 2}
@@ -88,7 +91,7 @@ export function ProjectsArchive() {
                   }}
                 >
                   <Img
-                    name={`${p.slug}-hero-ink`}
+                    name={p.images?.heroInk || `${p.slug}-hero-ink`}
                     alt=""
                     sizes="(min-width: 768px) 46vw, 100vw"
                     className="h-full w-full object-cover"
@@ -134,8 +137,8 @@ export function ProjectsArchive() {
 
         <div className="mt-16 flex flex-wrap items-center justify-between gap-6 border border-char/20 bg-white p-8">
           <div>
-            <p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-clay">Featured Concept Study</p>
-            <p className="mt-1 text-title">KaviQ House — interactive film, plans & A1 board</p>
+            <p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-clay">Featured Architectural Study</p>
+            <p className="mt-1 text-title">{BRAND.featured.name} — interactive film, plans &amp; A1 board</p>
           </div>
           <div className="flex flex-wrap gap-4">
             <A href="/" className="btn">Open Interactive Story</A>

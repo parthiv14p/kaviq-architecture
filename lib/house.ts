@@ -1,12 +1,14 @@
+import { BRAND } from "./brand";
+
 /**
- * The featured house: every word, room and measurement the scroll story and the board use.
+ * The featured residence: every word, room and measurement the scroll story and the board use.
  * Swap this file, lib/plan.json and the pictures in public/film to present another building.
  * Areas and heights are measured from the 3D model.
  */
 export const house = {
-  name: "KaviQ House",
-  kind: "Concept project",
-  line: "A lakeside home for a large family, imagined by the studio.",
+  name: BRAND.featured.name,
+  kind: BRAND.featured.kind,
+  line: "A lakeside residence proportioned for daylight, cross-breeze, and multigenerational living.",
   concept: "Three simple shapes stand around a courtyard: a long wing for living, a tall hall for gathering and a timber box for sleeping. Each one is turned to the water, so the evening light reaches every main room.",
 };
 

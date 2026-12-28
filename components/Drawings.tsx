@@ -1,7 +1,7 @@
 "use client";
 import { memo, useMemo } from "react";
 import { castBoxShadow, computeSolar, HOUSE_VOLUMES } from "@/lib/heliodon";
-import { layers as build, rooms, type Room } from "@/lib/house";
+import { house, layers as build, rooms, type Room } from "@/lib/house";
 import plan from "@/lib/plan.json";
 
 /* Floor plans ------------------------------------------------------------- */
@@ -22,7 +22,7 @@ export const Plan = memo(function Plan({ floor, view, tall, labels = "names", sw
   }, [floor, solarHour]);
   const activeRoom = highlightRoom ?? room ?? null;
   return (
-    <svg viewBox={view.join(" ")} preserveAspectRatio={fit} className={className} role="img" aria-label={floor === "g" ? "Ground floor plan of KaviQ House" : "First floor plan of KaviQ House"}>
+    <svg viewBox={view.join(" ")} preserveAspectRatio={fit} className={className} role="img" aria-label={floor === "g" ? `Ground floor plan of ${house.name}` : `First floor plan of ${house.name}`}>
       <rect x="-200" y="-200" width="400" height="400" fill={bg} />
       {land && <Land sw={sw} />}
       <path d={p.out} fill={bg} stroke={G} strokeWidth={sw * 0.8} />

@@ -3,10 +3,17 @@ import { useRef } from "react";
 import { asset } from "@/lib/asset";
 import { calm, gsap, useGSAP } from "@/lib/motion";
 
-export const src = (name: string, small = false) => asset(`/img/${name}${small ? "-s" : ""}.webp`);
+const isExternal = (name: string) =>
+  name.startsWith("http://") || name.startsWith("https://") || name.startsWith("/");
+
+export const src = (name: string, small = false) =>
+  isExternal(name) ? name : asset(`/img/${name}${small ? "-s" : ""}.webp`);
+
 export function Img({ name, alt, sizes = "100vw", eager, className = "" }: { name: string; alt: string; sizes?: string; eager?: boolean; className?: string }) {
+  const url = src(name);
+  const srcSet = isExternal(name) ? undefined : `${src(name, true)} 800w, ${url} 1600w`;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src(name)} srcSet={`${src(name, true)} 800w, ${src(name)} 1600w`} sizes={sizes} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : undefined} className={className} />;
+  return <img src={url} srcSet={srcSet} sizes={sizes} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : undefined} className={className} />;
 }
 
 /** Drawing and building in one frame. Scroll draws the line across; the mouse can take hold of it. */

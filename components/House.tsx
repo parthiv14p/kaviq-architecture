@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
+import { BRAND } from "@/lib/brand";
 import { house, interiors, layers, materials, moves } from "@/lib/house";
 import { calm, gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { ROOMS } from "@/lib/story";
@@ -11,7 +12,7 @@ import { A, useSite } from "./Shell";
 import { useTilt } from "./tilt";
 
 /** The stand-alone preview cannot hand out files, so the link appears only on the real site. */
-const PDF = process.env.NEXT_PUBLIC_BASE_PATH === "." ? "" : "/board/kaviq-house-board.pdf";
+const PDF = process.env.NEXT_PUBLIC_BASE_PATH === "." ? "" : BRAND.featured.boardPdf;
 
 /** Empty lengths of page that scroll the film along. What they show is described for screen readers. */
 export function Chapters() {

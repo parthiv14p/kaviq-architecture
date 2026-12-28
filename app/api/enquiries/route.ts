@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { check } from "@/lib/enquiry";
 
 export const runtime = "nodejs";
-// A light brake per server instance. The database adds a lasting limit per address, see the migration.
+// A light brake per server instance. The database adds a lasting limit per address.
 const recent = new Map<string, number[]>();
 function tooMany(ip: string) {
   const now = Date.now(), list = (recent.get(ip) ?? []).filter((t) => now - t < 600_000);
@@ -23,19 +23,71 @@ export async function POST(req: Request) {
   const { website, ...enquiry } = result.data;
   if (website) return reply(400, { message: "This enquiry could not be accepted." });
 
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return reply(503, { message: "Your enquiry was not sent. The form is not connected yet, so please contact the studio directly." });
-  const { error } = await createClient(url, key, { auth: { persistSession: false } }).from("enquiries").insert(enquiry);
-  if (error) {
-    console.error("enquiry not saved", error.code);
-    return reply(502, { message: "Your enquiry was not saved. Try again in a minute. Your answers are still here." });
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const mail = process.env.RESEND_API_KEY;
+  const to = process.env.ENQUIRY_TO;
+  const from = process.env.ENQUIRY_FROM;
+  const webhook = process.env.ENQUIRY_WEBHOOK_URL;
+
+  const hasDb = Boolean(url && key);
+  const hasEmail = Boolean(mail && to && from);
+  const hasWebhook = Boolean(webhook);
+
+  if (!hasDb && !hasEmail && !hasWebhook) {
+    return reply(503, {
+      fallbackReady: true,
+      message: "Backend storage is awaiting keys. Use the 1-click Email or WhatsApp option below to send your configured brief immediately.",
+    });
   }
-  // The enquiry is safe at this point. A failed email is logged and does not turn success into an error.
-  const mail = process.env.RESEND_API_KEY, to = process.env.ENQUIRY_TO, from = process.env.ENQUIRY_FROM;
-  if (mail && to && from) {
+
+  const delivered: string[] = [];
+
+  if (hasDb && url && key) {
+    const { error } = await createClient(url, key, { auth: { persistSession: false } }).from("enquiries").insert(enquiry);
+    if (error) {
+      console.error("enquiry db error", error.code);
+      if (!hasEmail && !hasWebhook) {
+        return reply(502, { message: "Your enquiry could not be saved. Try again in a minute or send directly by email." });
+      }
+    } else {
+      delivered.push("supabase");
+    }
+  }
+
+  if (hasEmail && mail && to && from) {
     const text = Object.entries(enquiry).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
-    await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${mail}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to, reply_to: enquiry.email, subject: `New enquiry: ${enquiry.type}, ${enquiry.location}`.replace(/[\r\n]+/g, " "), text }) })
-      .then((r) => { if (!r.ok) console.error("enquiry email failed", r.status); }).catch(() => console.error("enquiry email failed"));
+    const mailOk = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${mail}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to,
+        reply_to: enquiry.email,
+        subject: `New enquiry: ${enquiry.type}, ${enquiry.location}`.replace(/[\r\n]+/g, " "),
+        text,
+      }),
+    })
+      .then((r) => r.ok)
+      .catch(() => false);
+    if (mailOk) delivered.push("resend");
+    else console.error("enquiry email failed");
   }
-  return reply(201, { ok: true });
+
+  if (hasWebhook && webhook) {
+    const hookOk = await fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: "architecture-studio", receivedAt: new Date().toISOString(), enquiry }),
+    })
+      .then((r) => r.ok)
+      .catch(() => false);
+    if (hookOk) delivered.push("webhook");
+  }
+
+  if (delivered.length === 0) {
+    return reply(502, { fallbackReady: true, message: "Delivery providers failed to respond. Use the direct email button below so nothing is lost." });
+  }
+
+  return reply(201, { ok: true, channels: delivered });
 }

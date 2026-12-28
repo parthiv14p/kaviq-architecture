@@ -1,5 +1,7 @@
 "use client";
 import { useMemo } from "react";
+import { trackEvent } from "@/lib/analytics";
+import { BRAND } from "@/lib/brand";
 import { playSheetTick } from "@/lib/sound";
 
 export type SiteType = "Lakeside" | "Forest" | "Urban" | "Slope";
@@ -66,10 +68,11 @@ export function BriefBuilder({
 
   const downloadBrief = () => {
     playSheetTick(0.8);
+    trackEvent("brief_download_card", { site: brief.site, form: brief.form, material: brief.material, area: brief.areaSqm });
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="594" viewBox="0 0 840 594">
   <rect width="840" height="594" fill="#F4F1EA"/>
   <rect x="28" y="28" width="784" height="538" fill="none" stroke="#222222" stroke-width="1"/>
-  <text x="54" y="80" font-family="sans-serif" font-size="36" fill="#222222" font-weight="600">KaviQ — Spatial Brief</text>
+  <text x="54" y="80" font-family="sans-serif" font-size="36" fill="#222222" font-weight="600">${BRAND.shortName} — Spatial Brief</text>
   <line x1="54" y1="104" x2="786" y2="104" stroke="#222222" stroke-width="1"/>
   <text x="54" y="152" font-family="monospace" font-size="14" fill="#444444">SITE CONTEXT</text>
   <text x="54" y="182" font-family="sans-serif" font-size="24" fill="#222222">${brief.site}</text>
@@ -79,13 +82,13 @@ export function BriefBuilder({
   <text x="54" y="350" font-family="sans-serif" font-size="24" fill="#222222">${brief.material} (${mainTone.label})</text>
   <text x="54" y="404" font-family="monospace" font-size="14" fill="#444444">TARGET FOOTPRINT</text>
   <text x="54" y="434" font-family="sans-serif" font-size="24" fill="#222222">${brief.areaSqm} m² · Approx. ${estRooms} primary rooms</text>
-  <text x="54" y="532" font-family="monospace" font-size="13" fill="#444444">kaviqstudio.vercel.app · kaviqstudio17@gmail.com · @kaviq.studio</text>
+  <text x="54" y="532" font-family="monospace" font-size="13" fill="#444444">${BRAND.websiteHost} · ${BRAND.email} · ${BRAND.igHandle}</text>
 </svg>`;
     const blob = new Blob([svg], { type: "image/svg+xml" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `kaviq-spatial-brief-${brief.site.toLowerCase()}.svg`;
+    a.download = `${BRAND.featured.briefPrefix}-${brief.site.toLowerCase()}.svg`;
     a.click();
     URL.revokeObjectURL(url);
   };

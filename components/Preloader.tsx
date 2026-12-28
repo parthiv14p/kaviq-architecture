@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { BRAND } from "@/lib/brand";
 import { house } from "@/lib/house";
 import { calm } from "@/lib/motion";
 import { KaviQMark } from "./BrandMark";
@@ -125,11 +126,11 @@ export function Preloader({
         <div className="flex items-center justify-between font-mono text-[0.7rem] uppercase tracking-[0.1em] text-sand">
           <span className="inline-flex items-center gap-2.5">
             <KaviQMark className="h-5 w-5" />
-            <span>KaviQ Architecture</span>
+            <span>{BRAND.fullName}</span>
           </span>
           <span className="inline-flex items-center gap-2">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-clay" />
-            <span>Sheet KQ-00 · Optical 4K Story</span>
+            <span>Sheet {BRAND.featured.code} · Optical 4K Story</span>
           </span>
         </div>
 
@@ -173,8 +174,8 @@ export function Preloader({
         </div>
 
         <div className="flex items-center justify-between font-mono text-[0.66rem] uppercase tracking-[0.09em] text-stone">
-          <span>EL +9.9 M Ridge · 517 m² Ground</span>
-          <span>North 0° · Lakeside Rock</span>
+          <span>{BRAND.featured.elevationTag} Ridge · {BRAND.featured.groundAreaLabel}</span>
+          <span>{BRAND.featured.northDatum}</span>
         </div>
       </div>
     </div>

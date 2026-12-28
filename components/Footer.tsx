@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
+import { BRAND } from "@/lib/brand";
 import { studio } from "@/lib/content";
 import { house, materials } from "@/lib/house";
 import { calm, gsap, useGSAP } from "@/lib/motion";
@@ -8,7 +9,7 @@ import { KaviQMark } from "./BrandMark";
 import { A, useSite } from "./Shell";
 
 const SWATCH_TONES = ["#4d4f52", "#9e774c", "#aba69c", "#b89c78", "#c2bcb1"] as const;
-const PDF_URL = process.env.NEXT_PUBLIC_BASE_PATH === "." ? "" : "/board/kaviq-house-board.pdf";
+const PDF_URL = process.env.NEXT_PUBLIC_BASE_PATH === "." ? "" : BRAND.featured.boardPdf;
 
 export function Footer() {
   const root = useRef<HTMLElement>(null);
@@ -111,8 +112,8 @@ export function Footer() {
           <div className="lg:col-span-4">
             <div className="border border-graphite/70 bg-black/20 p-3.5">
               <div className="mb-2 flex items-center justify-between font-mono text-[0.64rem] uppercase tracking-[0.08em] text-stone">
-                <span>DWG KQ-09 · South Elevation</span>
-                <span className={blueprintLit ? "text-clay transition-colors" : "transition-colors"}>46.0 M · EL +9.9 M</span>
+                <span>DWG {BRAND.featured.code.replace("00", "09")} · South Elevation</span>
+                <span className={blueprintLit ? "text-clay transition-colors" : "transition-colors"}>{BRAND.featured.spanLabel}</span>
               </div>
               <svg viewBox="-27 -13 50 15" className="w-full overflow-visible" fill="none" aria-hidden>
                 <line x1="-26" y1="1.4" x2="22" y2="1.4" stroke="#444444" strokeWidth="0.1" strokeDasharray="0.4 0.3" />
@@ -177,7 +178,7 @@ export function Footer() {
               <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[0.68rem] uppercase tracking-[0.08em]">
                 {studio.website && (
                   <a href={studio.website} target="_blank" rel="noreferrer" className="text-ivory hover:text-clay">
-                    <span className="link">kaviqstudio.vercel.app ↗</span>
+                    <span className="link">{BRAND.websiteHost} ↗</span>
                   </a>
                 )}
                 {studio.instagram && (
@@ -185,7 +186,7 @@ export function Footer() {
                     <span className="link">{studio.igHandle} ↗</span>
                   </a>
                 )}
-                <a href={asset("/brand/kaviq-house-logo-horizontal.svg")} download className="text-sand hover:text-ivory">
+                <a href={asset(BRAND.featured.logoSvg)} download className="text-sand hover:text-ivory">
                   <span className="link">Logo SVG</span>
                 </a>
               </div>
@@ -210,8 +211,11 @@ export function Footer() {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-graphite/60 pt-4 font-mono text-[0.68rem] uppercase tracking-[0.07em] text-stone">
-          <span>© {new Date().getFullYear()} {studio.name} Architecture Studio</span>
+          <span>© {new Date().getFullYear()} {BRAND.legalName}</span>
           <span className="flex gap-x-6">
+            <A href="/admin" className="hover:text-ivory">
+              <span className="link">Studio CMS</span>
+            </A>
             <A href="/privacy#credits" className="hover:text-ivory">
               <span className="link">Image credits</span>
             </A>
