@@ -44,7 +44,7 @@ type Needs = { /** depth: parallax, water, mist, fire, the name */ life?: boolea
 const FRAG = (n: Needs, steps: number, taps: number) => `#version 300 es
 precision highp float;precision highp int;in vec2 v;out vec4 o;
 uniform sampler2D a,b,flow,deep,word,later;
-uniform vec4 fit,s,c,l,g,z,rect,lens;uniform vec2 shift;uniform float t,wd,shade,alpha,zoom,drop,time,aspect,lod,tallness,rain;
+uniform vec4 fit,s,c,l,g,z,rect,lens;uniform vec2 shift;uniform float t,wd,shade,alpha,zoom,drop,time,aspect,lod,tallness,rain,grade;
 #define TX(m,p) textureLod(m,p,0.)
 #define A(p) textureLod(a,p,lod).rgb
 #define B(p) textureLod(b,p,lod).rgb
@@ -97,12 +97,24 @@ vec3 look(vec2 q){
   }
   return col;}` : `
 vec3 look(vec2 q){seen=q+shift;return between(seen);}`}
+vec3 acesFilmic(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.);}
 vec2 place(vec2 S,float k){vec2 q=(S-z.yz)/(z.x*k)+z.yz;q=(q-.5)/zoom+.5;return q*fit.xy+fit.zw;}
 void main(){
   vec2 S=vec2(v.x,1.-v.y-drop);vec3 col;
   ${n.rush ? `col=vec3(0);float j_=hash(v*917.+fract(time));for(int i=0;i<${taps};i++)col+=look(place(S,1.+z.w*(float(i)+j_)/${taps}.));col/=${taps}.;` : `col=look(place(S,1.));`}
   col*=1.-shade*(.62*smoothstep(.62,0.,v.y)*smoothstep(1.15,.1,v.x)+.3*smoothstep(.8,1.,v.y));
   ${n.lens ? `vec2 e=(vec2(v.x,1.-v.y)-lens.xy)*vec2(1.,tallness);float n=fbm(vec2(v.x*7.,(1.-v.y)*7.*tallness)+vec2(time*.05,3.))-.5,d=length(e)*(1.+.02*n)+n*.055*smoothstep(0.,.1,lens.z);col=mix(col,TX(later,seen).rgb,smoothstep(lens.z,lens.z*.86,d)*step(.001,lens.z));` : ""}
+  if(grade>.01){
+    vec2 px=vec2(.003,.003*aspect);
+    vec3 b0=A(seen+vec2(px.x,0.)),b1=A(seen-vec2(px.x,0.)),b2=A(seen+vec2(0.,px.y)),b3=A(seen-vec2(0.,px.y));
+    vec3 hi=max(vec3(0.),(b0+b1+b2+b3)*.25-vec3(.78));
+    vec3 bloom=hi*vec3(1.12,.92,.72)*.38;
+    float lum=dot(col,vec3(.2126,.7152,.0722));
+    vec3 split=mix(vec3(.96,.985,1.03),vec3(1.045,1.0,.94),smoothstep(.12,.82,lum));
+    vec3 graded=acesFilmic((col+bloom)*split*1.04);
+    float vig=1.-dot(v-.5,v-.5)*.18;
+    col=mix(col,graded*vig,grade);
+  }
   o=vec4(col+(hash(v*811.+fract(time))-.5)/255.,alpha);
 }`;
 
@@ -119,7 +131,7 @@ const DUST_F = `#version 300 es
 precision highp float;in float g;out vec4 o;uniform vec4 tint;void main(){float r=length(gl_PointCoord-.5)*2.;o=vec4(tint.rgb,1.)*smoothstep(1.,.1,r)*max(g,0.)*tint.a;}`;
 
 type Slot = { tex?: WebGLTexture; state: "none" | "wait" | "ready"; used: number };
-export type Film = { /** returns how far the mouse has leaned a picture without depth, as a share of it */ draw(v: View, pointer: { x: number; y: number }, seconds: number): { x: number; y: number }; want(shots: Shot[]): void; step(shot: Shot): number; resize(): void; dispose(): void; tall: boolean };
+export type Film = { /** returns how far the mouse has leaned a picture without depth, as a share of it */ draw(v: View, pointer: { x: number; y: number }, seconds: number): { x: number; y: number }; want(shots: Shot[]): void; step(shot: Shot): number; capture4K(v: View, pointer: { x: number; y: number }, seconds: number): string; resize(): void; dispose(): void; tall: boolean };
 /** The picture is drawn slightly larger than the screen, so leaning never shows its edge. */
 export const OVER = 1.015;
 const FIRE = { wide: [0.235, 0.74], tall: [0.235, 0.575] }; // where the fire burns in the hall
@@ -276,6 +288,8 @@ export async function createFilm(canvas: HTMLCanvasElement, onProgress: (p: numb
       gl!.useProgram(q.p); [t0, m[1] ?? t0, m[3] ?? t0, P.tex ?? t0, word ?? t0, later?.tex ?? t0].forEach((t, i) => { gl!.activeTexture(gl!.TEXTURE0 + i); gl!.bindTexture(gl!.TEXTURE_2D, t); });
       four("fit", f); four("s", m[4] ? [m[4][0] / frame[0], m[4][1] / frame[1], m[4][2] / frame[0], m[4][3] / frame[1]] : [0, 0, 0, 0]); four("c", P.c); four("l", P.l); four("g", P.g); four("z", z); four("lens", [glass[0], glass[1], glass[2], 0]); four("rect", [f[2] + (f[0] - wide) / 2, tall ? 0.115 : f[3] + 0.012, wide, high]);
       if (u.shift) gl!.uniform2f(u.shift, lean.x, lean.y); one("t", m[2]); one("wd", P.word); one("shade", shade); one("alpha", alpha); one("zoom", v.zoom * OVER); one("drop", v.drop ?? 0); one("time", seconds % 3600); one("aspect", aspect); one("tallness", H / W); one("lod", level(v.zoom * OVER * z[0], m[5])); one("rain", P.rain);
+      const isPhoto = !!P.tex || Q.shot === "day" || Q.shot === "rise" || Q.shot.startsWith("elev") || Q.shot.startsWith("walk") || (Q.shot === "build" && Q.at > 0.45);
+      one("grade", isPhoto ? 0.78 : 0.0);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     };
     gl!.bindVertexArray(quad); gl!.disable(gl!.BLEND);
@@ -305,8 +319,23 @@ export async function createFilm(canvas: HTMLCanvasElement, onProgress: (p: numb
 
   const queue: string[] = []; let busy = 0;
   const pump = () => { while (busy < 4 && queue.length && !gone) { busy++; file(queue.shift()!).catch(() => {}).finally(() => { busy--; pump(); }); } };
+  const capture4K = (v: View, pointer: { x: number; y: number }, seconds: number) => {
+    const prevW = canvas.width, prevH = canvas.height;
+    const targetW = tall ? 2160 : 3840, targetH = tall ? 3840 : 2160;
+    canvas.width = targetW; canvas.height = targetH;
+    gl!.viewport(0, 0, targetW, targetH);
+    stale = true;
+    draw(v, pointer, seconds);
+    gl!.finish();
+    const url = canvas.toDataURL("image/png");
+    canvas.width = prevW; canvas.height = prevH;
+    gl!.viewport(0, 0, prevW, prevH);
+    stale = true;
+    draw(v, pointer, seconds);
+    return url;
+  };
   return {
-    tall, draw, resize, step: (s) => 1 / Math.max(1, count(s) - 1),
+    tall, draw, resize, capture4K, step: (s) => 1 / Math.max(1, count(s) - 1),
     /** fetch whole shots ahead of time; they are decoded only when needed */
     want(shots) { for (const s of shots) { const d = DEPTHS[s]; if (d) depth(d); for (const k of [...(reach[s] ? [`${s}-motion`] : []), ...Array.from({ length: count(s) }, (_, i) => key(s, i))]) if (!files.has(`${set}/${k}`) && !queue.includes(k)) queue.push(k); } pump(); },
     dispose() { gone = true; queue.length = 0; stacks.forEach((p) => p.then((b) => b.close()).catch(() => {})); for (const s of [...slots.values(), ...fine.values()]) if (s.tex) gl!.deleteTexture(s.tex); gl!.getExtension("WEBGL_lose_context")?.loseContext(); },

@@ -35,7 +35,6 @@ function Rooms() {
         {interiors.map((t, i) => (
           <div key={t.word} aria-hidden={!(at.here && i === at.on)} className="col-start-1 row-start-1 self-end transition-[clip-path] duration-[900ms] ease-cut" style={{ clipPath: i === at.on && at.here ? "inset(-10% -10% -10% -2%)" : i <= at.on ? "inset(-10% 110% -10% -2%)" : "inset(-10% -10% -10% 110%)" }}>
             <h3 className="text-[clamp(4rem,11.5vw,13.5rem)] leading-[0.98] tracking-[-0.065em]">{t.word}</h3><p className="mt-3 max-w-[34ch] text-title">{t.text}</p>
-            <A href={`/walk?cam=${["hall", "dining", "court", "bedroom"][i]}`} className="tap pointer-events-auto mt-2 font-mono text-[0.76rem] uppercase tracking-[0.08em] text-sand hover:text-ivory"><span className="link">Walk this room in 3D →</span></A>
           </div>))}
       </div></div>
     </section>

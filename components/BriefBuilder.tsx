@@ -79,7 +79,7 @@ export function BriefBuilder({
   <text x="54" y="350" font-family="sans-serif" font-size="24" fill="#222222">${brief.material} (${mainTone.label})</text>
   <text x="54" y="404" font-family="monospace" font-size="14" fill="#444444">TARGET FOOTPRINT</text>
   <text x="54" y="434" font-family="sans-serif" font-size="24" fill="#222222">${brief.areaSqm} m² · Approx. ${estRooms} primary rooms</text>
-  <text x="54" y="532" font-family="monospace" font-size="13" fill="#444444">kaviqarchitecture.vercel.app · hello@kaviq.studio</text>
+  <text x="54" y="532" font-family="monospace" font-size="13" fill="#444444">kaviqstudio.vercel.app · kaviqstudio17@gmail.com · @kaviq.studio</text>
 </svg>`;
     const blob = new Blob([svg], { type: "image/svg+xml" });
     const url = URL.createObjectURL(blob);

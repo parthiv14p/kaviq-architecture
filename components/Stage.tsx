@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
-import { createFilm, OVER, SHOTS, type Film, type Shot } from "@/lib/film";
+import { createFilm, OVER, SHOTS, type Film, type Shot, type View } from "@/lib/film";
 import { computeSolar } from "@/lib/heliodon";
 import { area, house, sheets, type Room } from "@/lib/house";
 import { calm, gsap, ScrollTrigger } from "@/lib/motion";
@@ -29,9 +29,10 @@ function roomPreviewInfo(n: number): { img: string; label: string; at: number } 
  * The film behind the page. One GSAP timeline holds the whole story; each chapter of the page
  * adds its own scroll progress to the timeline's clock. Drawings are laid over the film in the same frame.
  */
-export function Stage() {
+export function Stage({ onLoadProgress }: { onLoadProgress?: (pct: number, ready: boolean) => void }) {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), line = useRef<HTMLDivElement>(null), frame = useRef<HTMLDivElement>(null);
   const lensOverlay = useRef<HTMLDivElement>(null);
+  const lastViewRef = useRef<{ v: View; pointer: { x: number; y: number }; secs: number } | null>(null);
   const load = useRef<HTMLDivElement>(null), bars = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null), photo = useRef<HTMLImageElement>(null), jumpTo = useRef<(t: number) => void>(() => {});
   const [state, setState] = useState<"loading" | "live" | "still">("loading"), [tall, setTall] = useState(false);
   const [sheet, setSheet] = useState(0), [room, setRoom] = useState<Room | null>(null), [pinnedRoom, setPinnedRoom] = useState<Room | null>(null);
@@ -55,14 +56,10 @@ export function Stage() {
 
     (async () => {
       const cv = canvas.current!;
-      try { film = await createFilm(cv, (p) => gsap.to(load.current, { scaleX: p, duration: 0.6, ease: "power2.out" }), house.name.split(" ")[0]); } catch (e) { console.warn("film", e); film = undefined; }
+      try { film = await createFilm(cv, (p) => onLoadProgress?.(p, false), house.name.split(" ")[0]); } catch (e) { console.warn("film", e); film = undefined; }
       if (gone) return film?.dispose();
       setState(film ? "live" : "still"); film?.want(AHEAD[0]);
-      gsap.to(load.current, { autoAlpha: 0, duration: 0.6, delay: 0.3 });
-      const fall = [...bars.current!.children].filter((b) => (b as HTMLElement).offsetWidth);
-      if (still) gsap.set(bars.current, { display: "none" });
-      else gsap.fromTo(fall, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(100% 0% 0% 0%)", duration: 0.55, stagger: 0.07, delay: 0.1, ease: "sine.inOut", onComplete: () => { gsap.set(bars.current, { display: "none" }); } });
-      window.dispatchEvent(new Event("stage-open"));
+      onLoadProgress?.(1, true);
 
       const els = CHAPTERS.map((n) => document.querySelector<HTMLElement>(`[data-chapter="${n}"]`)!), last = CHAPTERS.length - 1;
       const progress = CHAPTERS.map(() => 0), seen = CHAPTERS.map(() => false), triggers: ScrollTrigger[] = [];
@@ -122,6 +119,7 @@ export function Stage() {
         if (film) for (const p of [v.left, v.right]) if ((p.shot === "rise" && p.at < 0.9 && p.at > 0.03) || (p.shot === "axo" && s.layers < 0.01 && s.axo > 0.05)) p.at = Math.min(1, Math.max(0, p.at + (look.x + 1) * 0.16 * film.step(p.shot)));
         let lean = { x: 0, y: 0 };
         const paper = now > 0.9 && now < 5;
+        lastViewRef.current = { v, pointer: paper ? { x: 0, y: 0 } : pointer, secs };
         if (still) for (const p of [v.left, v.right]) if (p.life) Object.assign(p.life, { water: 0, mist: 0, fire: 0, dust: 0, rain: 0 });
         if (film) lean = film.draw(v, paper ? { x: 0, y: 0 } : pointer, secs);
         else { const p = v.split < 0.5 && v.fade > 0.5 ? v.right : v.left, n = SHOTS[p.shot][isTall ? 1 : 0], src = asset(`/film/${isTall ? "tall" : "wide"}/${p.shot}-${String(Math.round(p.at * (n - 1))).padStart(2, "0")}.webp`); if (photo.current && !photo.current.src.endsWith(src.replace(/^\./, ""))) photo.current.src = src; }
@@ -161,10 +159,20 @@ export function Stage() {
       size(); gsap.ticker.add(tick);
       const move = (e: PointerEvent) => { if (e.pointerType !== "mouse" || still) return; glass.seen = true; pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; };
       const lost = (e: Event) => { e.preventDefault(); if (!gone) { film = undefined; setState("still"); } };
+      const save4k = () => {
+        if (!film || !lastViewRef.current) return;
+        const { v, pointer: pt, secs } = lastViewRef.current;
+        const url = film.capture4K(v, pt, secs);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "KaviQ-House-4K-Plate.png";
+        a.click();
+      };
+      window.addEventListener("film-capture-4k", save4k);
       cv.addEventListener("webglcontextlost", lost); const ro = new ResizeObserver(size); ro.observe(cv);
       window.addEventListener("pointermove", move, { passive: true });
       ScrollTrigger.refresh();
-      stop = () => { gsap.ticker.remove(tick); triggers.forEach((t) => t.kill()); ro.disconnect(); cv.removeEventListener("webglcontextlost", lost); window.removeEventListener("pointermove", move); };
+      stop = () => { gsap.ticker.remove(tick); triggers.forEach((t) => t.kill()); ro.disconnect(); cv.removeEventListener("webglcontextlost", lost); window.removeEventListener("pointermove", move); window.removeEventListener("film-capture-4k", save4k); };
     })();
     return () => { gone = true; stop(); tl.kill(); film?.dispose(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -221,8 +229,8 @@ export function Stage() {
       )}
 
       <div ref={line} aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-px opacity-0" />
-      <div ref={load} aria-hidden className="absolute bottom-0 left-0 z-30 h-0.5 w-full origin-left scale-x-0 bg-char" />
-      <div ref={bars} aria-hidden className="pointer-events-none absolute inset-0 z-20 flex">{Array.from({ length: 10 }, (_, i) => <span key={i} className="-mr-px h-full flex-1 bg-white max-md:[&:nth-child(n+6)]:hidden" />)}</div>
+      <div ref={load} aria-hidden className="hidden" />
+      <div ref={bars} aria-hidden className="hidden" />
 
       {/* The title strip of a drawing sheet + Heliodon solar simulator + mobile sheet tabs */}
       <div ref={strip} data-up="false" className="sheet-strip absolute inset-x-0 bottom-[calc(100lvh-100svh)] z-20 border-t border-char bg-ivory text-char">

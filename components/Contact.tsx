@@ -75,7 +75,15 @@ export function Contact() {
           )}
           <aside id="details" className="md:col-span-3 md:col-start-10">
             <h2 className="text-title">The studio</h2>
-            <address className="mt-4 not-italic leading-loose">{studio.email}<br />{studio.phone}<br />{studio.address}<br />{studio.city}</address>
+            <address className="mt-4 not-italic leading-loose">
+              <a href={`mailto:${studio.email}`} className="link font-medium">{studio.email}</a>
+              <br />
+              <a href={studio.website} target="_blank" rel="noreferrer" className="link">kaviqstudio.vercel.app ↗</a>
+              <br />
+              <a href={studio.instagram} target="_blank" rel="noreferrer" className="link">IG {studio.igHandle} ↗</a>
+              <br />
+              {studio.phone}<br />{studio.address}<br />{studio.city}
+            </address>
             <div className="mt-6 border border-char/20 bg-white p-4">
               <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-clay">Consultations</p>
               <p className="mt-1.5 text-note text-graphite">Studio meetings in person or via architectural model walkthroughs worldwide.</p>

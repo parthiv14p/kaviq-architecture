@@ -75,15 +75,15 @@ html:not([data-calm]):not(.lenis) { scroll-behavior: smooth; }
 .grow > * { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility 0.6s; }
 .grow[data-open="true"] > * { visibility: visible; }
 
-.lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--color-char); color: var(--color-ivory); margin: 0; }
+.lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--color-char); color: var(--color-ivory); margin: 0; padding: 0; border: 0; overflow-x: clip; }
 .lightbox::backdrop { background: var(--color-char); }
 .lightbox[open] { animation: open 0.6s var(--ease-cut); }
 
-.site-bar { transition: transform 0.45s var(--ease-cut), background-color 0.35s, color 0.35s; color: var(--color-char); }
+.site-bar { transition: transform 0.45s var(--ease-cut), background-color 0.35s, color 0.35s, border-color 0.35s; color: var(--color-char); }
 .site-bar[data-away="true"] { transform: translateY(-101%); }
 .site-bar[data-tone_="clear-dark"] { color: var(--color-ivory); }
-.site-bar[data-tone_="ivory"] { background: var(--color-ivory); }
-.site-bar[data-tone_="char"] { background: var(--color-char); color: var(--color-ivory); }
+.site-bar[data-tone_="ivory"] { background: color-mix(in srgb, var(--color-ivory) 94%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--color-char) 12%, transparent); backdrop-filter: blur(10px); }
+.site-bar[data-tone_="char"] { background: color-mix(in srgb, var(--color-char) 94%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--color-ivory) 14%, transparent); color: var(--color-ivory); backdrop-filter: blur(10px); }
 .sheet-strip { transform: translateY(101%); visibility: hidden; transition: transform 0.6s var(--ease-cut), visibility 0.6s; }
 .sheet-strip[data-up="true"] { transform: none; visibility: visible; }
 .link-off { background-size: 0 1px; background-position: 0 100%; }

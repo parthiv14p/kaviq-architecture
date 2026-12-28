@@ -5,10 +5,12 @@
 export const studio = {
   name: "KaviQ",
   city: "Architecture & Spatial Design",
-  email: "hello@kaviq.studio",
+  email: "kaviqstudio17@gmail.com",
+  website: "https://kaviqstudio.vercel.app/",
   phone: "Concept & Built Works",
   address: "Studio by Appointment",
   instagram: "https://instagram.com/kaviq.studio",
+  igHandle: "@kaviq.studio",
   linkedin: "https://linkedin.com/company/kaviq-studio",
   about: "A contemporary architectural practice creating thoughtful, functional and timeless spaces.",
 };
