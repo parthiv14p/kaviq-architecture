@@ -43,7 +43,19 @@ function Rooms() {
 
 export function Moves() {
   const root = useRef<HTMLElement>(null), [at, setAt] = useState(0);
-  useGSAP(() => { if (calm()) return setAt(4); ScrollTrigger.create({ trigger: root.current, start: "top 60%", end: "bottom bottom", scrub: true, onUpdate: (t) => setAt(Math.round(Math.min(4, t.progress * 4.5) * 200) / 200) }); }, { scope: root });
+  useGSAP(() => {
+    if (calm()) return setAt(4);
+    ScrollTrigger.create({
+      trigger: root.current,
+      start: "top 60%",
+      end: "bottom bottom",
+      scrub: true,
+      onUpdate: (t) => setAt((prev) => {
+        const next = Math.round(Math.min(4, t.progress * 4.5) * 40) / 40;
+        return Math.abs(next - prev) >= 0.025 ? next : prev;
+      }),
+    });
+  }, { scope: root });
   const on = Math.min(3, Math.floor(Math.max(0, at - 0.02)));
   return (
     <section ref={root} id="studio" data-tone="ivory" className="relative h-[420svh] bg-ivory motion-reduce:h-auto">
@@ -70,7 +82,7 @@ export function Materials() {
     return () => box.removeEventListener("pointermove", glow);
   }, { scope: root });
   return (
-    <section ref={root} data-tone="ivory" className="relative overflow-x-clip bg-ivory pt-[14svh]">
+    <section ref={root} id="materials-section" data-tone="ivory" className="relative overflow-x-clip bg-ivory pt-[14svh]">
       <div className="gutter pb-[6svh]"><Lines className="max-w-[11em] text-display">Five materials, inside and out.</Lines></div>
       <div className="slabs flex h-[78svh] max-md:h-[86svh] max-md:flex-col">
         {materials.map((m, i) => (
@@ -78,8 +90,12 @@ export function Materials() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={asset(`/img/${m.img}.webp`)} alt="" loading="lazy" className="absolute inset-x-0 top-[-12%] h-[124%] w-full object-cover" />
             <span aria-hidden className="absolute inset-0 opacity-0 mix-blend-soft-light transition-opacity duration-500 group-hover:opacity-100" style={{ background: "radial-gradient(circle 32rem at var(--mx,50%) var(--my,30%), rgb(255 238 205), transparent 70%)" }} />
-            <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(20_20_20/.72),transparent_46%)]" />
-            <span className="absolute bottom-0 left-0 block w-max max-w-[70vw] p-[clamp(14px,1.7vw,30px)]"><span className="block text-title">{m.name}</span><span className={`block text-note transition-opacity duration-500 ${on === i ? "opacity-100" : "opacity-0"}`}>{m.use}</span></span>
+            <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(20_20_20/.82),transparent_52%)]" />
+            <span className="absolute bottom-0 left-0 right-0 block p-[clamp(14px,1.7vw,30px)]">
+              <span className="block text-title">{m.name}</span>
+              <span className={`block text-note transition-opacity duration-500 ${on === i ? "opacity-100" : "opacity-0"}`}>{m.use}</span>
+              <span className={`mt-1.5 block max-w-[36ch] font-mono text-[0.74rem] text-sand transition-opacity duration-500 max-md:hidden ${on === i ? "opacity-95" : "opacity-0"}`}>{m.spec}</span>
+            </span>
           </button>))}
       </div>
     </section>
@@ -88,9 +104,9 @@ export function Materials() {
 
 export function Eaves() {
   const root = useRef<HTMLElement>(null), [open, setOpen] = useState(0), [on, setOn] = useState<number | null>(null);
-  useGSAP(() => { if (calm()) return setOpen(1); ScrollTrigger.create({ trigger: root.current, start: "top top", end: "bottom bottom", onUpdate: (t) => setOpen(Math.round(gsap.utils.clamp(0, 1, t.progress * 1.35) * 300) / 300) }); }, { scope: root });
+  useGSAP(() => { if (calm()) return setOpen(1); ScrollTrigger.create({ trigger: root.current, start: "top top", end: "bottom bottom", onUpdate: (t) => setOpen((prev) => { const next = Math.round(gsap.utils.clamp(0, 1, t.progress * 1.35) * 60) / 60; return Math.abs(next - prev) >= 0.015 ? next : prev; }) }); }, { scope: root });
   return (
-    <section ref={root} data-tone="ivory" className="relative h-[280svh] bg-ivory motion-reduce:h-auto">
+    <section ref={root} id="eaves-section" data-tone="ivory" className="relative h-[280svh] bg-ivory motion-reduce:h-auto">
       <div className="pin gutter grid items-center gap-x-8 pt-[72px] max-md:content-start md:grid-cols-12">
         <Detail open={open} on={on} id="s" className="max-h-[82svh] w-full max-md:mb-3 max-md:max-h-[34svh] md:col-span-7" />
         <div className="md:col-span-5"><h2 className="max-w-[10em] text-heading">Where the wall becomes the roof.</h2>
@@ -128,7 +144,7 @@ export function BoardStory() {
       </div>
       <dialog ref={dlg} aria-label="Presentation board" className="lightbox overflow-auto" data-lenis-prevent onClose={() => { setFull(false); hold(false); }}>
         <div className="sticky left-0 top-0 z-10 flex w-[100vw] items-center justify-between bg-char px-5 py-2"><p className="font-semibold">{house.name}, presentation board</p><div className="flex items-center gap-6">{PDF && <a href={PDF} download className="tap font-semibold"><span className="link">Download as PDF</span></a>}<button type="button" className="tap px-2 font-semibold" onClick={() => setFull(false)}>Close</button></div></div>
-        {full && <div className="mx-auto w-[max(96vw,1200px)] pb-10"><Board id="f" /></div>}
+        {full && <div className="mx-auto w-[max(96vw,1200px)] pb-10"><Board id="f" interactive /></div>}
       </dialog>
     </section>
   );

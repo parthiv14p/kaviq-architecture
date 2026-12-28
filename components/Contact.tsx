@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { enquiryTypes, studio, timelines } from "@/lib/content";
 import { check, type Enquiry, type FieldErrors } from "@/lib/enquiry";
 import { hasServer } from "@/lib/router";
+import { BriefBuilder, type SpatialBrief } from "./BriefBuilder";
 import { Footer } from "./Footer";
 import { Lines } from "./Reveal";
 
@@ -10,12 +11,18 @@ type Status = "idle" | "sending" | "sent" | "failed";
 export function Contact() {
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({}), [status, setStatus] = useState<Status>("idle"), [message, setMessage] = useState("");
+  const [brief, setBrief] = useState<SpatialBrief>({ site: "Lakeside", form: "Gable Pavilion", material: "Zinc", areaSqm: 360 });
 
   const focusFirst = (e: FieldErrors) => { const k = Object.keys(e)[0]; if (k) form.current?.querySelector<HTMLElement>(`[name="${k}"]`)?.focus(); };
   async function send(e: FormEvent) {
     e.preventDefault();
     if (status === "sending") return;
-    const r = check(Object.fromEntries(new FormData(form.current!)));
+    const raw = Object.fromEntries(new FormData(form.current!));
+    if (!String(raw.area ?? "").trim()) raw.area = `${brief.areaSqm} m²`;
+    if (String(raw.description ?? "").trim()) {
+      raw.description = `${raw.description}\n\n[Spatial Brief: ${brief.site}, ${brief.form}, ${brief.material}, ${brief.areaSqm} m²]`;
+    }
+    const r = check(raw);
     if (!r.ok) { setErrors(r.errors); setStatus("idle"); return focusFirst(r.errors); }
     setErrors({}); setStatus("sending"); setMessage("");
     const offline = `Your enquiry was not sent. The form is not connected yet. Write to ${studio.email} instead.`;
@@ -44,6 +51,7 @@ export function Contact() {
     <>
       <section data-tone="ivory" className="gutter bg-ivory pb-[16svh] pt-[clamp(110px,18svh,190px)]">
         <Lines as="h1" now className="max-w-[10em] text-display">Tell us about the place.</Lines>
+        <div className="mt-[6svh]"><BriefBuilder brief={brief} onChange={setBrief} /></div>
         <div className="mt-[8svh] grid gap-y-16 md:grid-cols-12 md:gap-x-6">
           {status === "sent" ? (
             <div role="status" className="md:col-span-8"><h2 className="text-heading">Your enquiry has arrived.</h2><p className="mt-5 max-w-[46ch] text-lead">It is saved with the studio. We will reply to the email address you gave.</p><button type="button" className="btn btn-line mt-8" onClick={() => setStatus("idle")}>Send another enquiry</button></div>
@@ -68,7 +76,10 @@ export function Contact() {
           <aside id="details" className="md:col-span-3 md:col-start-10">
             <h2 className="text-title">The studio</h2>
             <address className="mt-4 not-italic leading-loose">{studio.email}<br />{studio.phone}<br />{studio.address}<br />{studio.city}</address>
-            <p className="mt-6 text-note text-graphite">A map appears here once the address is confirmed.</p>
+            <div className="mt-6 border border-char/20 bg-white p-4">
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-clay">Consultations</p>
+              <p className="mt-1.5 text-note text-graphite">Studio meetings in person or via architectural model walkthroughs worldwide.</p>
+            </div>
           </aside>
         </div>
       </section>

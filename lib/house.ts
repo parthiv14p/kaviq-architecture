@@ -73,11 +73,11 @@ export const moves = [
 ];
 
 export const materials = [
-  { name: "Zinc", use: "Roof and walls of the hall", img: "mat-zinc" },
-  { name: "Cedar", use: "Skin of the bedroom box", img: "mat-cedar" },
-  { name: "Concrete", use: "Chimney and garden walls", img: "mat-concrete" },
-  { name: "Oak", use: "Ceilings, stair and joinery", img: "mat-oak" },
-  { name: "Limestone", use: "Floors, terrace and steps", img: "mat-limestone" },
+  { name: "Zinc", use: "Roof and walls of the hall", img: "mat-zinc", spec: "0.8 mm pre-weathered standing-seam quartz zinc", role: "Folded with concealed clips on site to weather evenly over decades." },
+  { name: "Cedar", use: "Skin of the bedroom box", img: "mat-cedar", spec: "Vertical Western red cedar boards, brushed natural oil", role: "Cantilevered timber box shields the arrival court and softens into silver-grey." },
+  { name: "Concrete", use: "Chimney and garden walls", img: "mat-concrete", spec: "Board-marked cast-in-situ architectural concrete", role: "Anchors the thermal hearth core and plinths above the lakeside bedrock." },
+  { name: "Oak", use: "Ceilings, stair and joinery", img: "mat-oak", spec: "Quarter-sawn European oak, matte soap finish", role: "Lines the 9.9 m tall hall, acoustic battens, and custom stair treads." },
+  { name: "Limestone", use: "Floors, terrace and steps", img: "mat-limestone", spec: "Honed pale limestone slabs, 40 mm thermal mass bed", role: "Stores low winter sun across the living wing and extends outdoors to the jetty." },
 ];
 
 /** Build-up at the eaves of the hall, from the rain to the room. d: drawn thickness, not to scale */

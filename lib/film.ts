@@ -27,7 +27,7 @@ const FINE = new Set(["rise-00", "day-00", "day-01", "day-02", "walk0-06", "walk
 export type Life = {
   depth: "hero" | "walk0" | "walk1" | "walk2" | "walk3";
   /** camera offset: right, up, forward */ cam: [number, number, number];
-  water: number; mist: number; fire: number; dust: number;
+  water: number; mist: number; fire: number; dust: number; rain?: number;
   /** 0 to 1: the large name rising behind the house */ word?: number;
 };
 export type Pic = { shot: Shot; /** position inside the shot, 0 to 1 */ at: number; life?: Life; /** extra magnification about a point of the screen */ zoom?: number; about?: [number, number]; /** 0 to 1: speed blur towards that point */ rush?: number };
@@ -44,7 +44,7 @@ type Needs = { /** depth: parallax, water, mist, fire, the name */ life?: boolea
 const FRAG = (n: Needs, steps: number, taps: number) => `#version 300 es
 precision highp float;precision highp int;in vec2 v;out vec4 o;
 uniform sampler2D a,b,flow,deep,word,later;
-uniform vec4 fit,s,c,l,g,z,rect,lens;uniform vec2 shift;uniform float t,wd,shade,alpha,zoom,drop,time,aspect,lod,tallness;
+uniform vec4 fit,s,c,l,g,z,rect,lens;uniform vec2 shift;uniform float t,wd,shade,alpha,zoom,drop,time,aspect,lod,tallness,rain;
 #define TX(m,p) textureLod(m,p,0.)
 #define A(p) textureLod(a,p,lod).rgb
 #define B(p) textureLod(b,p,lod).rgb
@@ -91,6 +91,10 @@ vec3 look(vec2 q){
     col=mix(col,air,g.y*band*low*smoothstep(.36,.78,fbm(vec2(p.x*3.2+k.x*.5-time*.021,p.y*6.+time*.008)))*.62);
     col=mix(col,air*.87,g.y*dd.g*smoothstep(.42,.85,noise(vec2(W.x*.16-time*.05,W.y*.1))*.6+noise(vec2(W.x*.33-time*.07,W.y*.2+9.))*.35)*.3);}
   if(g.z>0.){vec2 e=(p-vec2(floor(g.w)/1000.,fract(g.w)))*vec2(1.,1./aspect);col*=1.+g.z*exp(-dot(e,e)*26.)*(.55*noise(vec2(time*3.1,1.))+.45*noise(vec2(time*8.3,7.))-.35)*vec3(1.,.62,.32)*1.5;}
+  if(rain>0.01){
+    if(dd.g>0.2){vec2 rw=W*.9;float ring=0.;for(int k=0;k<3;k++){vec2 cell=floor(rw+float(k)*7.31),f=fract(rw+float(k)*7.31)-.5;float ph=fract(time*.72+hash(cell)),dist=length(f);ring+=smoothstep(.055,0.,abs(dist-ph*.45))*(1.-ph)*.55;}col+=vec3(.76,.81,.84)*ring*dd.g*rain*.45;}
+    for(int k=0;k<2;k++){float layer=float(k),zL=mix(.28,.75,layer);if(w<zL){vec2 uvR=vec2(p.x*(68.+layer*42.)+p.y*5.2,p.y*(8.5+layer*4.)-time*(2.6+layer*1.4));vec2 rc=floor(uvR),rf=fract(uvR);float dm=step(.84,hash(rc+layer*19.7));float sk=smoothstep(.14,0.,abs(rf.x-.5))*smoothstep(0.,.35,rf.y)*smoothstep(1.,.55,rf.y);col=mix(col,vec3(.85,.88,.91),dm*sk*rain*(.28-layer*.08));}}
+  }
   return col;}` : `
 vec3 look(vec2 q){seen=q+shift;return between(seen);}`}
 vec2 place(vec2 S,float k){vec2 q=(S-z.yz)/(z.x*k)+z.yz;q=(q-.5)/zoom+.5;return q*fit.xy+fit.zw;}
@@ -237,26 +241,26 @@ export async function createFilm(canvas: HTMLCanvasElement, onProgress: (p: numb
     return [undefined, undefined, 0];
   }
 
-  function resize() { const d = Math.min(window.devicePixelRatio || 1, tall ? 1.6 : 2); W = canvas.clientWidth; H = canvas.clientHeight; const fit = Math.min(1, (3840 * quality) / (W * d), quality < 1 ? quality : 1); canvas.width = Math.round(W * d * fit); canvas.height = Math.round(H * d * fit); gl!.viewport(0, 0, canvas.width, canvas.height); stale = true; }
+  function resize() { const d = Math.min(window.devicePixelRatio || 1, tall ? 1.5 : 2); W = canvas.clientWidth; H = canvas.clientHeight; const fit = Math.min(1, (3840 * quality) / (W * d), quality < 1 ? quality : 1); canvas.width = Math.round(W * d * fit); canvas.height = Math.round(H * d * fit); gl!.viewport(0, 0, canvas.width, canvas.height); stale = true; }
   /** where the picture sits when it covers the screen */
   function cover() { const r = W / H, k = r / aspect; const w = Math.min(1, k), h = Math.min(1, 1 / k); return [w, h, (1 - w) / 2, (1 - h) / 2] as const; }
 
   /** a picture's camera, lens and weather, ready for the shader */
   function living(p: Pic) {
-    const L = p.life, d = L && depth(L.depth), able = L && ready(look({ life: true })) && ready(look({ life: true, lens: true })); if (d?.tex) { if (able) d.since ||= performance.now(); else stale = true; } if (!L || !d?.tex || !able) return { c: [0, 0, 0, 0], l: [1, 0.5, 1, 0], g: [0, 0, 0, 0], tex: undefined, dust: 0, word: 0, moving: false };
-    const f = lenses[L.depth], k = Math.min(1, (performance.now() - d.since) / 900), e = k * k * (3 - 2 * k), rest = L.depth === "hero" ? f.near / 34 : f.near / 6.5, fire = FIRE[set];
-    return { c: [(L.cam[0] * e) / f.near, (L.cam[1] * e) / f.near, (L.cam[2] * e) / f.near, rest], l: [f.lens, f.eye, f.near, 1], g: [L.water * e, L.mist * e, L.fire * e, Math.round(fire[0] * 1000) + fire[1]], tex: d.tex, dust: L.dust * e, word: word ? (L.word ?? 0) : 0, moving: L.water + L.mist + L.fire + L.dust > 0 || k < 1 };
+    const L = p.life, d = L && depth(L.depth), able = L && ready(look({ life: true })) && ready(look({ life: true, lens: true })); if (d?.tex) { if (able) d.since ||= performance.now(); else stale = true; } if (!L || !d?.tex || !able) return { c: [0, 0, 0, 0], l: [1, 0.5, 1, 0], g: [0, 0, 0, 0], tex: undefined, dust: 0, word: 0, rain: 0, moving: false };
+    const f = lenses[L.depth], k = Math.min(1, (performance.now() - d.since) / 900), e = k * k * (3 - 2 * k), rest = L.depth === "hero" ? f.near / 34 : f.near / 6.5, fire = FIRE[set], r = (L.rain ?? 0) * e;
+    return { c: [(L.cam[0] * e) / f.near, (L.cam[1] * e) / f.near, (L.cam[2] * e) / f.near, rest], l: [f.lens, f.eye, f.near, 1], g: [L.water * e, L.mist * e, L.fire * e, Math.round(fire[0] * 1000) + fire[1]], tex: d.tex, dust: L.dust * e, word: word ? (L.word ?? 0) : 0, rain: r, moving: L.water + L.mist + L.fire + L.dust + r > 0 || k < 1 };
   }
 
   /** how far down the chain of smaller copies to read, so a 4K picture never shimmers */
   const level = (z: number, on?: boolean) => (on ? Math.max(0, Math.log2((3840 * cover()[0]) / (canvas.width * z)) - 0.35) : 0);
-  let last = "", eased = { x: 0, y: 0 }, beat = 0, later: Slot | undefined, before = 0, slow = 0, quality = 1; const locked = new URLSearchParams(window.location.search).has("full"); // ?full keeps every pixel, for screenshots and big screens
+  let last = "", eased = { x: 0, y: 0 }, later: Slot | undefined, before = 0, slow = 0, quality = 1; const locked = new URLSearchParams(window.location.search).has("full"); // ?full keeps every pixel, for screenshots and big screens
   function draw(v: View, pointer: { x: number; y: number }, seconds: number) {
     eased = { x: eased.x + (pointer.x - eased.x) * 0.06, y: eased.y + (pointer.y - eased.y) * 0.06 };
     const lean = { x: eased.x * 0.006, y: eased.y * 0.004 }, A = living(v.left), B = living(v.right), soloA = v.split >= 1 || (v.split <= 0 && v.fade <= 0), soloB = v.split <= 0 && v.fade >= 1;
-    const flat = (p: Pic) => [p.shot, p.at.toFixed(4), (p.zoom ?? 1).toFixed(4), (p.rush ?? 0).toFixed(3), p.life?.cam.map((n) => n.toFixed(4)).join("/"), p.life?.word?.toFixed(3)].join();
+    const flat = (p: Pic) => [p.shot, p.at.toFixed(4), (p.zoom ?? 1).toFixed(4), (p.rush ?? 0).toFixed(3), p.life?.cam.map((n) => n.toFixed(4)).join("/"), p.life?.word?.toFixed(3), p.life?.rain?.toFixed(2)].join();
     const sig = [flat(v.left), flat(v.right), v.split.toFixed(4), v.fade.toFixed(4), v.zoom.toFixed(4), v.shade.join(), v.lens?.map((n) => n.toFixed(4)).join(), eased.x.toFixed(3), eased.y.toFixed(3)].join(), alive = (!soloB && A.moving) || (!soloA && B.moving) || (v.lens?.[2] ?? 0) > 0.001;
-    if (sig === last && !stale && (!alive || (tall && ++beat % 2))) return lean; // nothing moved. On phones the weather runs at half speed to save the battery
+    if (sig === last && !stale && !alive) return lean;
     last = sig; stale = false; clock++;
     const gap = (seconds - before) * 1000; before = seconds; // on weaker graphics, draw fewer pixels rather than fewer frames
     if (gap > 27 && gap < 400) slow++; else slow = Math.max(0, slow - 0.6); if (slow > 14 && quality > 0.5 && !locked) { slow = 0; quality = Math.max(0.5, quality * 0.8); resize(); }
@@ -271,7 +275,7 @@ export async function createFilm(canvas: HTMLCanvasElement, onProgress: (p: numb
       const u = q.u!, four = (n: string, x: ArrayLike<number>) => { if (u[n]) gl!.uniform4f(u[n], x[0], x[1], x[2], x[3]); }, one = (n: string, x: number) => { if (u[n]) gl!.uniform1f(u[n], x); };
       gl!.useProgram(q.p); [t0, m[1] ?? t0, m[3] ?? t0, P.tex ?? t0, word ?? t0, later?.tex ?? t0].forEach((t, i) => { gl!.activeTexture(gl!.TEXTURE0 + i); gl!.bindTexture(gl!.TEXTURE_2D, t); });
       four("fit", f); four("s", m[4] ? [m[4][0] / frame[0], m[4][1] / frame[1], m[4][2] / frame[0], m[4][3] / frame[1]] : [0, 0, 0, 0]); four("c", P.c); four("l", P.l); four("g", P.g); four("z", z); four("lens", [glass[0], glass[1], glass[2], 0]); four("rect", [f[2] + (f[0] - wide) / 2, tall ? 0.115 : f[3] + 0.012, wide, high]);
-      if (u.shift) gl!.uniform2f(u.shift, lean.x, lean.y); one("t", m[2]); one("wd", P.word); one("shade", shade); one("alpha", alpha); one("zoom", v.zoom * OVER); one("drop", v.drop ?? 0); one("time", seconds % 3600); one("aspect", aspect); one("tallness", H / W); one("lod", level(v.zoom * OVER * z[0], m[5]));
+      if (u.shift) gl!.uniform2f(u.shift, lean.x, lean.y); one("t", m[2]); one("wd", P.word); one("shade", shade); one("alpha", alpha); one("zoom", v.zoom * OVER); one("drop", v.drop ?? 0); one("time", seconds % 3600); one("aspect", aspect); one("tallness", H / W); one("lod", level(v.zoom * OVER * z[0], m[5])); one("rain", P.rain);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     };
     gl!.bindVertexArray(quad); gl!.disable(gl!.BLEND);

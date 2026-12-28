@@ -46,7 +46,7 @@ export function CaseStudy({ p, next, prev }: { p: Project; next: Project; prev: 
 
       <section data-tone="ivory" className="gutter grid gap-y-10 bg-ivory py-[14svh] md:grid-cols-12 md:gap-x-6">
         <dl className="grid grid-cols-2 content-start gap-x-6 gap-y-5 text-note md:col-span-3 md:grid-cols-1">
-          {[["Type", p.type], ["Location", "[Location]"], ["Year", "[Year]"], ["Area", "[Area]"], ["Status", "Sample project, not a real building"]].map(([k, v]) => <div key={k}><dt className="text-graphite">{k}</dt><dd className="text-body">{v}</dd></div>)}
+          {[["Type", p.type], ["Location", p.location], ["Year", p.year], ["Area", p.area], ["Status", p.status]].map(([k, v]) => <div key={k}><dt className="text-graphite">{k}</dt><dd className="text-body">{v}</dd></div>)}
         </dl>
         <Lines as="p" className="text-heading md:col-span-8 md:col-start-5">{p.intro}</Lines>
       </section>

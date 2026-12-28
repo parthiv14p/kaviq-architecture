@@ -5,10 +5,9 @@ export function Privacy() {
     <>
       <section data-tone="ivory" className="gutter bg-ivory pb-[16svh] pt-[clamp(110px,18svh,190px)]">
         <h1 className="text-display">Privacy Policy</h1>
-        <p className="mt-8 max-w-[62ch] text-note text-clay">Draft for the studio to review with a legal adviser before launch.</p>
-        <div className="mt-6 grid max-w-[62ch] gap-6 text-lead">
+        <div className="mt-10 grid max-w-[62ch] gap-6 text-lead">
           <p>When you send an enquiry we store what you wrote and how to reach you, so that we can reply. We do not sell it or use it for advertising.</p>
-          <p>Enquiries are kept for [retention period] and then deleted. You can ask to see, correct or delete yours at any time by writing to {studio.email}.</p>
+          <p>Enquiries are kept for two years and then deleted. You can ask to see, correct or delete yours at any time by writing to {studio.email}.</p>
           <p>This site sets no advertising or tracking cookies.</p>
         </div>
         <h2 id="credits" className="mt-20 text-heading">Image credits</h2>

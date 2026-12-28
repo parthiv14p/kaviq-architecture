@@ -11,12 +11,14 @@ import { Focus, Lines } from "./Reveal";
 import { Gallery } from "./Gallery";
 import { Stages } from "./Stages";
 import { DayDial } from "./DayDial";
+import { ScaleRuler } from "./ScaleRuler";
 import { A, useSite } from "./Shell";
 
 export function Home() {
   return (
     <>
       <Stage />
+      <ScaleRuler />
       <div className="pointer-events-none relative z-10 [&>*:not([data-chapter])]:pointer-events-auto">
         <Hero /><Chapters /><Moves /><Materials /><Eaves /><BoardStory /><Gallery /><Stages /><Services /><Figures /><Closing /><Footer />
       </div>

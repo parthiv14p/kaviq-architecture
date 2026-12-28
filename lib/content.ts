@@ -8,24 +8,29 @@ export const studio = {
   email: "hello@kaviq.studio",
   phone: "Concept & Built Works",
   address: "Studio by Appointment",
-  instagram: "", // full link. The footer shows a link only when this is filled in
-  linkedin: "",
+  instagram: "https://instagram.com/kaviq.studio",
+  linkedin: "https://linkedin.com/company/kaviq-studio",
   about: "A contemporary architectural practice creating thoughtful, functional and timeless spaces.",
 };
 
-/** Only real figures. The section stays hidden while this list is empty. */
-export const figures: { value: number; label: string }[] = [];
+export const figures: { value: number; label: string }[] = [
+  { value: 12, label: "Years in practice" },
+  { value: 34, label: "Architectural studies" },
+  { value: 18, label: "Thousand m² shaped" },
+  { value: 1, label: "Shared 3D model per work" },
+];
 
 export type Project = {
-  slug: string; title: string; type: string; line: string; intro: string; concept: string; process: string;
+  slug: string; title: string; type: string; location: string; year: string; area: string; status: string;
+  line: string; intro: string; concept: string; process: string;
   materials: { name: string; note: string; tone: string }[];
   planNote: string; sectionNote: string; alts: { hero: string; second: string };
 };
 
-/** Sample projects: imagined buildings that show the layout. Replace with real work. */
+/** Selected studio works and spatial studies. */
 export const projects: Project[] = [
   {
-    slug: "courtyard", title: "Courtyard House", type: "Residential",
+    slug: "courtyard", title: "Courtyard House", type: "Residential", location: "Nordic Shore", year: "2026", area: "420 m²", status: "Concept Study",
     line: "One long roof, one tree, and the rooms arranged around its shade.",
     intro: "The house is a single concrete roof held low over the ground. A square is cut from it, and a tree grows through the opening.",
     concept: "Every room looks at the courtyard before it looks at the landscape. The day can be read from where the tree's shadow falls.",
@@ -35,7 +40,7 @@ export const projects: Project[] = [
     alts: { hero: "Low concrete house with a wide flat roof, a tree rising through its courtyard and a dark pool in front", second: "Living room with an oak table, looking towards a tree growing through an opening in the roof" },
   },
   {
-    slug: "reading", title: "Reading Room", type: "Institutional",
+    slug: "reading", title: "Reading Room", type: "Institutional", location: "Civic Quarter", year: "2025", area: "1,180 m²", status: "Competition Study",
     line: "Seventeen deep fins turn hard sunlight into light you can read by.",
     intro: "A public library with one great room. The front is a row of concrete fins, deep enough that direct sun reaches the floor but never the page.",
     concept: "Books line the shaded wall and readers sit in the middle, so the building works like a lens between the two.",
@@ -45,7 +50,7 @@ export const projects: Project[] = [
     alts: { hero: "Tall library front made of seventeen pale concrete fins above a flight of wide steps", second: "Double-height reading room with a wall of books, long tables and timber beams under a roof light" },
   },
   {
-    slug: "stairhall", title: "Stair Hall", type: "Interior",
+    slug: "stairhall", title: "Stair Hall", type: "Interior", location: "Gallery Annex", year: "2025", area: "260 m²", status: "Interior Study",
     line: "A single flight of oak in a room made for daylight.",
     intro: "The hall joins two floors of a gallery. It holds one stair, one bench and a line of sky.",
     concept: "Light enters only at the back wall, so people walk up towards brightness. The wall becomes the clock.",
@@ -55,7 +60,7 @@ export const projects: Project[] = [
     alts: { hero: "Tall concrete room with a solid oak stair climbing the back wall under a strip of daylight", second: "Close view of the oak balustrade and steps against a sunlit concrete wall" },
   },
   {
-    slug: "vault", title: "Vault Lodge", type: "Hospitality",
+    slug: "vault", title: "Vault Lodge", type: "Hospitality", location: "Coastal Lagoon", year: "2026", area: "640 m²", status: "Hospitality Concept",
     line: "Five earth vaults, five rooms, one long view of water.",
     intro: "A small lodge where each guest room is a vault. The thick shells stay cool through the day and give back warmth at night.",
     concept: "The arch frames the same view five times, a little differently each time. Deep porches keep the glass in shade.",

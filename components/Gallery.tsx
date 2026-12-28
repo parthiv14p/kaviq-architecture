@@ -37,6 +37,7 @@ export function Gallery() {
     });
   }, { scope: root });
   const jump = (d: number) => { const el = root.current!, i = gsap.utils.clamp(0, n - 1, Math.max(0, on) + d); to(el.getBoundingClientRect().top + window.scrollY + ((el.offsetHeight - window.innerHeight) * i) / (n - 1)); };
+  const peekInk = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); };
   const chev = "absolute top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 place-items-center text-sand transition-colors hover:text-ivory disabled:opacity-25 md:grid motion-reduce:!hidden";
   return (
     <section ref={root} id="projects" data-tone="char" className="relative bg-char text-ivory motion-safe:h-[440svh]">
@@ -46,13 +47,18 @@ export function Gallery() {
           {projects.map((p, i) => (
             <article key={p.slug} className="slide relative h-svh w-screen shrink-0 md:w-[80vw]">
               <div className="words absolute left-[7vw] top-[13svh] w-[86vw] md:left-[8vw] md:top-1/2 md:w-[27vw] md:-translate-y-1/2">
-                <p className="text-note text-sand">Sample project {i + 1} of {n}</p>
+                <p className="font-mono text-[0.75rem] uppercase tracking-[0.06em] text-sand">{p.type} · {p.location} · {p.area}</p>
                 <h3 className="mt-3 text-[clamp(2.4rem,5vw,6rem)] leading-[0.98] tracking-[-0.05em]"><Settle text={p.title} on={on === i} /></h3>
                 <p className="mt-[clamp(14px,3svh,30px)] border-t border-graphite pt-4 text-lead max-md:text-body">{p.line}</p>
-                <p className="mt-3 text-note text-sand max-md:hidden">{p.type}. {p.materials.map((m) => m.name).join(", ")}.</p>
-                <p className="mt-[clamp(8px,3svh,30px)]"><A href={`/projects/${p.slug}`} cover={p.slug + "-hero"} className="tap font-semibold"><span className="link">View {p.title}</span></A></p>
+                <p className="mt-3 text-note text-sand max-md:hidden">{p.materials.map((m) => m.name).join(", ")}.</p>
+                <p className="mt-[clamp(8px,3svh,30px)] flex flex-wrap items-center gap-6"><A href={`/projects/${p.slug}`} cover={p.slug + "-hero"} className="tap font-semibold"><span className="link">View {p.title}</span></A><A href="/projects" className="tap text-note text-sand hover:text-ivory"><span className="link">All projects</span></A></p>
               </div>
-              <A href={`/projects/${p.slug}`} cover={p.slug + "-hero"} tabIndex={-1} aria-hidden data-cursor="Open" className="card absolute bottom-[8svh] left-[7vw] block h-[40svh] w-[86vw] overflow-hidden bg-graphite md:bottom-auto md:left-[41vw] md:top-[calc(50%-min(32svh,17.5vw))] md:h-[min(64svh,35vw)] md:w-[44vw]"><Img name={p.slug + "-hero"} alt="" sizes="(min-width: 768px) 46vw, 88vw" className="h-full w-full object-cover" /></A>
+              <A href={`/projects/${p.slug}`} cover={p.slug + "-hero"} tabIndex={-1} aria-hidden data-cursor="Open" onPointerMove={peekInk} className="card group absolute bottom-[8svh] left-[7vw] block h-[40svh] w-[86vw] overflow-hidden bg-graphite md:bottom-auto md:left-[41vw] md:top-[calc(50%-min(32svh,17.5vw))] md:h-[min(64svh,35vw)] md:w-[44vw]">
+                <Img name={p.slug + "-hero"} alt="" sizes="(min-width: 768px) 46vw, 88vw" className="h-full w-full object-cover" />
+                <span aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ WebkitMaskImage: "radial-gradient(circle 125px at var(--mx, 50%) var(--my, 50%), black 42%, transparent 100%)", maskImage: "radial-gradient(circle 125px at var(--mx, 50%) var(--my, 50%), black 42%, transparent 100%)" }}>
+                  <Img name={p.slug + "-hero-ink"} alt="" sizes="(min-width: 768px) 46vw, 88vw" className="h-full w-full object-cover" />
+                </span>
+              </A>
             </article>))}
         </div>
         <button type="button" className={`${chev} left-[1.6vw]`} aria-label="Previous project" disabled={on <= 0} onClick={() => jump(-1)}><svg viewBox="0 0 20 20" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M12.5 4 6.5 10l6 6" /></svg></button>

@@ -1,22 +1,38 @@
 "use client";
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
+import { castBoxShadow, computeSolar, VESPER_VOLUMES } from "@/lib/heliodon";
 
 /* Notes written over the film. Every note is tied to a real point of the model, so it lands on the right spot. --p runs 0 to 1. */
 const lit = (from: number, to: number): CSSProperties => ({ opacity: `clamp(0, calc((var(--p) - ${from}) / ${(to - from).toFixed(3)}), 1)` });
 const pull = (from: number, to: number): CSSProperties => ({ strokeDasharray: 1, strokeDashoffset: `calc(1 - clamp(0, calc((var(--p) - ${from}) / ${(to - from).toFixed(3)}), 1))` });
 
-export function SiteMarks({ tall }: { tall: boolean }) {
+export function SiteMarks({ tall, solarHour }: { tall: boolean; solarHour?: number }) {
   const [x0, z0, w, h] = tall ? [-30.5, -48.67, 57, 101.33] : [-41.6, -23.1, 80, 45], f = tall ? 1.75 : 0.98;
   const say = (x: number, y: number, t: string, a: "start" | "middle" | "end" = "middle", d = 0.6) => <text x={x} y={y} fontSize={f} fontWeight="600" textAnchor={a} fill="#F4F1EA" style={lit(d, d + 0.25)}>{t}</text>;
+  const solar = useMemo(() => (solarHour !== undefined ? computeSolar(solarHour) : null), [solarHour]);
+  const shadows = useMemo(() => (solar ? VESPER_VOLUMES.map((v) => castBoxShadow(v, solar.shadowPerMetre)) : []), [solar]);
+  // Parametric point along the SVG sun arc for live Heliodon scrubbing
+  const arcPt = useMemo(() => {
+    if (!solar) return null;
+    const u = (solar.hour - 6) / 14;
+    if (tall) {
+      const ang = u * Math.PI;
+      return [-2 + 19 * Math.cos(ang), -14 + 44 * Math.sin(ang)];
+    }
+    const ang = u * Math.PI;
+    return [-1.6 + 31.6 * Math.cos(ang), -12 + 27.4 * Math.sin(ang)];
+  }, [solar, tall]);
   return (
     <svg viewBox={`${x0} ${z0} ${w} ${h}`} className="m-site invisible absolute inset-0 h-full w-full" aria-hidden>
       <rect x={x0} y={z0} width={w} height={h} fill="#222" style={{ opacity: "calc(var(--p) * .3)" }} />
+      {shadows.length > 0 && <g fill="#0c0c0c" style={{ opacity: "calc(var(--p) * .42)" }}>{shadows.map((d, i) => <path key={i} d={d} />)}</g>}
       <g fill="none" stroke="#F4F1EA" strokeWidth={tall ? 0.16 : 0.1}>
         <path pathLength={1} style={pull(0, 0.7)} d={tall ? "M17 -14C20 18 10 30 -2 30S-24 18 -21 -14" : "M30 -12C31 7 16 15.4 -1.6 15.4S-34.2 7 -33.2 -12"} />
         <path pathLength={1} style={pull(0.2, 0.7)} d={tall ? "M0 9V24M-1.4 22L0 24L1.4 22M-9 7L-16 22M-16 19.600V22L-13.8 21M9 7L16 22M16 19.600V22L13.8 21" : "M8 8.6L13 13.4M13 11.9V13.4H11.5M-4 8.6V13M-4.8 12L-4 13L-3.2 12M-22 8.6L-26 12.4M-26 10.9V12.4H-24.5"} />
         <path pathLength={1} style={pull(0.3, 0.8)} d={tall ? "M0 -36V-17M-1.2 -19L0 -17L1.2 -19" : "M0 -22.500V-16.800M-.8 -18L0 -16.800L.8 -18"} />
       </g>
       <g fill="#F4F1EA" style={lit(0.55, 0.8)}>{(tall ? [[17, -14], [-21, -14], [-2, 30]] : [[30, -12], [-33.2, -12], [-1.6, 15.4]]).map(([x, y]) => <circle key={x} cx={x} cy={y} r={tall ? 1 : 0.62} />)}</g>
+      {arcPt && <circle cx={arcPt[0]} cy={arcPt[1]} r={tall ? 1.5 : 1.05} fill="#FFE2B2" stroke="#222" strokeWidth={tall ? 0.25 : 0.16} style={lit(0.45, 0.7)} />}
       {tall ? <>{say(16, -17, "Sunrise", "middle")}{say(-19, -17, "Sunset", "middle")}{say(-2, 34, "Midday sun")}{say(2, -30, "Arrive", "start", 0.7)}</> : <>{say(29.4, -13.4, "Sunrise")}{say(-32.6, -13.4, "Sunset")}{say(-0.4, 14.6, "Midday sun", "start")}{say(1.4, -19.6, "Arrive through the trees", "start", 0.7)}{say(14.2, 12.6, "Views to the lake", "start", 0.7)}</>}
     </svg>
   );

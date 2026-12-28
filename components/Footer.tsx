@@ -8,7 +8,7 @@ export function Footer() {
       <div className="gutter grid gap-10 border-t border-graphite pb-10 pt-16 md:grid-cols-12">
         <p className="max-w-[34ch] text-lead md:col-span-5">{studio.about}</p>
         <nav aria-label="Footer" className="flex flex-col items-start md:col-span-3">
-          {[["Projects", "/#projects"], ["Approach", "/#studio"], ["Board", "/#board"], ["How we work", "/#process"], ["Services", "/#services"], ["Contact", "/contact"]].map(([t, h]) => <A key={t} href={h} className="tap"><span className="link link-off">{t}</span></A>)}
+          {[["Projects Archive", "/projects"], ["Featured Works", "/#projects"], ["Approach", "/#studio"], ["Board", "/#board"], ["How we work", "/#process"], ["Services", "/#services"], ["Contact", "/contact"]].map(([t, h]) => <A key={t} href={h} className="tap"><span className="link link-off">{t}</span></A>)}
         </nav>
         <address className="not-italic leading-[2.4] md:col-span-4">{studio.address}<br />{studio.phone}<br />{studio.email}{social.map(([n, u]) => <span key={n}><br /><a href={u} className="link" rel="noreferrer">{n}</a></span>)}</address>
       </div>

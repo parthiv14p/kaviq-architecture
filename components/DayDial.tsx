@@ -1,20 +1,22 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { daylight, HOURS } from "@/lib/daylight";
+import { daylight, HOURS, WEATHERS, type Weather } from "@/lib/daylight";
 import { calm, gsap } from "@/lib/motion";
+import { playSheetTick } from "@/lib/sound";
 
 const place = (i: number, n: number) => ({ left: `${(i / (n - 1)) * 100}%`, transform: `translateX(${i === 0 ? 0 : i === n - 1 ? -100 : -50}%)` });
 
-/** The hours of a day on one line. In the opening it only shows the time; in the closing view the visitor can move the sun. */
+/** The hours of a day on one line. In the opening it only shows the time; in the closing view the visitor can move the sun and weather. */
 export function DayDial({ hours = HOURS.length, read, className = "" }: { hours?: number; /** a passive dial asks for its hour */ read?: () => number; className?: string }) {
-  const root = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), [near, setNear] = useState(-1), live = !read;
+  const root = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), [near, setNear] = useState(-1), [weather, setWeather] = useState<Weather>("clear"), live = !read;
   useEffect(() => {
     let last = -1;
     const tick = () => { const h = read ? read() : daylight.hour; if (Math.abs(h - last) < 0.001 || !root.current) return; last = h; root.current.style.setProperty("--h", `${(h / (hours - 1)) * 100}%`); if (input.current) input.current.value = String(h); setNear(Math.round(h)); };
     gsap.ticker.add(tick); return () => gsap.ticker.remove(tick);
   }, [hours, read]);
-  const glide = (h: number, d = 1.5) => { daylight.held = true; gsap.to(daylight, { hour: h, duration: calm() ? 0 : d, ease: "power2.inOut", overwrite: true }); };
+  const glide = (h: number, d = 1.5) => { daylight.held = true; playSheetTick(0.6); gsap.to(daylight, { hour: h, duration: calm() ? 0 : d, ease: "power2.inOut", overwrite: true }); };
   const settle = () => glide(Math.round(daylight.hour), 0.6); // come to rest on a full hour, where the picture is sharpest
+  const pickWeather = (w: Weather) => { daylight.weather = w; setWeather(w); playSheetTick(0.7); };
   return (
     <div ref={root} className={className} aria-hidden={!live || undefined}>
       <div className="relative h-11">
@@ -28,6 +30,22 @@ export function DayDial({ hours = HOURS.length, read, className = "" }: { hours?
       <div className="relative h-11 font-semibold">{HOURS.slice(0, hours).map((n, i) => live
         ? <button key={n} type="button" aria-pressed={near === i} onClick={() => glide(i)} className="absolute top-0 min-h-11 opacity-70 transition-opacity hover:opacity-100 aria-pressed:opacity-100" style={place(i, hours)}>{n}</button>
         : <span key={n} data-on={near === i} className="absolute top-0 opacity-50 transition-opacity duration-500 data-[on=true]:opacity-100" style={place(i, hours)}>{n}</span>)}</div>
+      {live && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[0.75rem] uppercase tracking-[0.06em]" role="group" aria-label="Weather atmosphere">
+          <span className="mr-1 opacity-60">Atmosphere</span>
+          {WEATHERS.map((w) => (
+            <button
+              key={w.id}
+              type="button"
+              aria-pressed={weather === w.id}
+              onClick={() => pickWeather(w.id)}
+              className={`border px-3 py-1 transition-colors ${weather === w.id ? "border-ivory bg-ivory text-char" : "border-ivory/35 text-ivory/80 hover:border-ivory"}`}
+            >
+              {w.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

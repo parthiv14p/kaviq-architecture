@@ -1,5 +1,6 @@
 "use client";
 import { memo, useMemo } from "react";
+import { castBoxShadow, computeSolar, VESPER_VOLUMES } from "@/lib/heliodon";
 import { layers as build, rooms, type Room } from "@/lib/house";
 import plan from "@/lib/plan.json";
 
@@ -10,9 +11,16 @@ const C = "#222222", G = "#8b867d";
 /** Things nearer the camera look slightly larger, in the drawing as in the picture. */
 const near = (k: number, tall?: boolean) => { const [x, z] = tall ? [-2, 2] : [-1.6, -0.6]; return `translate(${x} ${z}) scale(${k}) translate(${-x} ${-z})`; };
 
-type PlanProps = { floor: "g" | "f"; view: readonly [number, number, number, number]; tall?: boolean; labels?: "names" | "numbers" | "none"; sw?: number; land?: boolean; className?: string; fit?: string; onRoom?: (r: Room | null) => void; room?: number | null; bg?: string };
-export const Plan = memo(function Plan({ floor, view, tall, labels = "names", sw = 0.04, land = true, className, fit = "xMidYMid slice", onRoom, room, bg = "#F4F1EA" }: PlanProps) {
+type PlanProps = { floor: "g" | "f"; view: readonly [number, number, number, number]; tall?: boolean; labels?: "names" | "numbers" | "none"; sw?: number; land?: boolean; className?: string; fit?: string; onRoom?: (r: Room | null) => void; onPickRoom?: (r: Room) => void; room?: number | null; bg?: string; solarHour?: number; highlightRoom?: number | null };
+export const Plan = memo(function Plan({ floor, view, tall, labels = "names", sw = 0.04, land = true, className, fit = "xMidYMid slice", onRoom, onPickRoom, room, bg = "#F4F1EA", solarHour, highlightRoom }: PlanProps) {
   const p = plan[floor], k = floor === "g" ? 1.0033 : 1.012;
+  const shadowPaths = useMemo(() => {
+    if (solarHour === undefined) return [];
+    const { shadowPerMetre } = computeSolar(solarHour);
+    const vols = floor === "g" ? VESPER_VOLUMES : [VESPER_VOLUMES[3], VESPER_VOLUMES[5]];
+    return vols.map((v) => castBoxShadow(v, shadowPerMetre));
+  }, [floor, solarHour]);
+  const activeRoom = highlightRoom ?? room ?? null;
   return (
     <svg viewBox={view.join(" ")} preserveAspectRatio={fit} className={className} role="img" aria-label={floor === "g" ? "Ground floor plan of Vesper House" : "First floor plan of Vesper House"}>
       <rect x="-200" y="-200" width="400" height="400" fill={bg} />
@@ -22,11 +30,16 @@ export const Plan = memo(function Plan({ floor, view, tall, labels = "names", sw
       {floor === "f" && <path d={plan.f.roof} fill="#EBE6DB" stroke={C} strokeWidth={sw} fillRule="evenodd" />}
       {floor === "g" && <path d={plan.tree} stroke="#6d7355" strokeWidth={sw * 1.3} fill="none" />}
       <path d={p.lounge} fill="none" stroke={G} strokeWidth={sw} />
+      {shadowPaths.length > 0 && (
+        <g pointerEvents="none" opacity="0.16" fill="#222222">
+          {shadowPaths.map((d, i) => <path key={i} d={d} />)}
+        </g>
+      )}
       <g transform={near(k, tall)}>
         {floor === "f" && <path d={plan.f.slab} fill="#FAF9F6" />}
         {floor === "g" && <path d="M-23.4 -15.5H4.5V-9H15V.6H4.5V8.2H-4.5V3.6H-23.4ZM-20.6 -11.1V-3.2H-4.5V-11.1Z" fill="#FAF9F6" fillRule="evenodd" />}
         <path d={p.rug} fill="#EBE6DB" />
-        {onRoom && rooms[floor].map((r) => <rect key={r.n} x={r.r[0]} y={r.r[2]} width={r.r[1] - r.r[0]} height={r.r[3] - r.r[2]} fill={room === r.n ? "#D8D0C2" : "transparent"} className="cursor-crosshair transition-[fill] duration-300" onPointerEnter={() => onRoom(r)} onPointerLeave={() => onRoom(null)} onPointerDown={() => onRoom(r)} />)}
+        {(onRoom || highlightRoom != null) && rooms[floor].map((r) => <rect key={r.n} x={r.r[0]} y={r.r[2]} width={r.r[1] - r.r[0]} height={r.r[3] - r.r[2]} fill={activeRoom === r.n ? (highlightRoom === r.n ? "#9B3A24" : "#D8D0C2") : "transparent"} fillOpacity={highlightRoom === r.n ? 0.32 : 1} className={onRoom ? "cursor-crosshair transition-[fill] duration-300" : "transition-[fill] duration-300"} onPointerEnter={() => onRoom?.(r)} onPointerLeave={() => onRoom?.(null)} onPointerDown={() => onRoom?.(r)} onClick={() => onPickRoom?.(r)} />)}
         <g pointerEvents="none">
           <path d={p.stair} fill="none" stroke={C} strokeWidth={sw} />
           <path d={p.furn} fill="none" stroke="#6b665e" strokeWidth={sw} />
@@ -56,12 +69,18 @@ export function Land({ sw = 0.04 }: { sw?: number }) {
   </g>);
 }
 
-export function SitePlan({ view, sw = 0.09, className }: { view: string; sw?: number; className?: string }) {
+export function SitePlan({ view, sw = 0.09, className, solarHour }: { view: string; sw?: number; className?: string; solarHour?: number }) {
+  const shadows = useMemo(() => {
+    if (solarHour === undefined) return [];
+    const { shadowPerMetre } = computeSolar(solarHour);
+    return VESPER_VOLUMES.map((v) => castBoxShadow(v, shadowPerMetre));
+  }, [solarHour]);
   return (
     <svg viewBox={view} className={className} role="img" aria-label="Site plan: the house between forest and lake">
       <path d={plan.land.shore + ""} fill="none" stroke="#54666a" strokeWidth={sw * 3} />
       <Land sw={sw} />
       <path d={plan.g.out} fill="#F4F1EA" stroke="#8b867d" strokeWidth={sw * 0.7} /><path d={plan.g.water} fill="#cfd8d6" stroke={C} strokeWidth={sw * 0.7} />
+      {shadows.length > 0 && <g fill="#222222" opacity="0.22">{shadows.map((d, i) => <path key={i} d={d} />)}</g>}
       <path d={plan.r.roof} fill="#D8D0C2" stroke={C} strokeWidth={sw * 1.4} fillRule="evenodd" /><path d={plan.r.seam} stroke={C} strokeWidth={sw * 0.5} />
     </svg>
   );

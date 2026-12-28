@@ -68,11 +68,12 @@ export function buildStory(s: Track) {
   return tl;
 }
 
+import type { Weather } from "./daylight";
 /** What the film shows at a moment of the story. sway: the visitor's own movement, right and up, -1 to 1. hour: 0 morning, 1 midday, 2 dusk, 3 night, for the closing view. */
-export function view(t: number, s: Track, sway: [number, number], tall: boolean, hour = 2): View {
+export function view(t: number, s: Track, sway: [number, number], tall: boolean, hour = 2, weather: Weather = "clear"): View {
   const [x, y] = sway;
   if (t > END) {
-    const q = t - END, hero: Pic = { shot: "day", at: hour / 3, life: { depth: "hero", cam: [x, y * 0.4, 0.2 + q * 0.7], water: 1, mist: 1, fire: 0, dust: 1 } };
+    const q = t - END, hero: Pic = { shot: "day", at: hour / 3, life: { depth: "hero", cam: [x, y * 0.4, 0.2 + q * 0.7], water: 1, mist: weather === "mist" ? 1.45 : weather === "rain" ? 0.85 : 0.7, fire: 0, dust: weather === "rain" ? 0.15 : 1, rain: weather === "rain" ? 1 : 0 } };
     return { left: hero, right: hero, split: 0, fade: 1, zoom: 1.03, shade: [1, 1] };
   }
   let i = 0; while (i + 1 < SCENES.length && s.cut[i + 1] < 1) i++;
