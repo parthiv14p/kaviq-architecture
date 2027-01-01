@@ -6,7 +6,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Filterable archive of architectural commissions across residential, institutional, interior, and hospitality typologies.",
+  description: "Concept projects by an imagined architecture studio, across residential, institutional, interior, and hospitality typologies.",
   alternates: { canonical: "/projects" },
 };
 

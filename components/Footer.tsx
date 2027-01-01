@@ -212,6 +212,7 @@ export function Footer() {
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-graphite/60 pt-4 font-mono text-[0.68rem] uppercase tracking-[0.07em] text-stone">
           <span>© {new Date().getFullYear()} {BRAND.legalName}</span>
+          {BRAND.conceptNote && <span className="text-sand">{BRAND.conceptNote}</span>}
           <span className="flex gap-x-6">
             <A href="/privacy#credits" className="hover:text-ivory">
               <span className="link">Image credits</span>

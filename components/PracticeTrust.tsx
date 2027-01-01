@@ -48,6 +48,7 @@ export function PracticeTrust() {
       </div>
 
       {/* 2. Principal Leadership & Disciplines */}
+      {BRAND.team.length > 0 && (
       <div className="mt-[12svh] border-t border-char/20 pt-10">
         <p className="font-mono text-[0.72rem] uppercase tracking-[0.09em] text-clay">Studio Leadership</p>
         <div className="mt-3 grid gap-8 lg:grid-cols-12">
@@ -74,9 +75,11 @@ export function PracticeTrust() {
           </div>
         </div>
       </div>
+      )}
 
       {/* 3. Client Perspectives & Commission FAQs */}
       <div className="mt-[12svh] grid gap-12 border-t border-char/20 pt-10 lg:grid-cols-12">
+        {BRAND.testimonials.length > 0 && (
         <div className="lg:col-span-5">
           <p className="font-mono text-[0.72rem] uppercase tracking-[0.09em] text-clay">Commission Notes</p>
           <h2 className="mt-2 text-heading">How collaborators describe the process.</h2>
@@ -91,8 +94,9 @@ export function PracticeTrust() {
             ))}
           </div>
         </div>
+        )}
 
-        <div className="lg:col-span-7">
+        <div className={BRAND.testimonials.length > 0 ? "lg:col-span-7" : "lg:col-span-12"}>
           <p className="font-mono text-[0.72rem] uppercase tracking-[0.09em] text-clay">Common Questions</p>
           <h2 className="mt-2 text-heading">Before you write to the studio.</h2>
           <ul className="mt-6">

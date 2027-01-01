@@ -17,12 +17,8 @@ export const studio = {
   about: BRAND.about,
 };
 
-export const figures: { value: number; label: string }[] = [
-  { value: 12, label: "Years in practice" },
-  { value: 34, label: "Architectural commissions" },
-  { value: 18, label: "Thousand m² shaped" },
-  { value: 1, label: "Shared 3D model per work" },
-];
+/** Real numbers only. The section stays hidden while this is empty. */
+export const figures: { value: number; label: string }[] = [];
 
 export type Project = {
   slug: string;
@@ -55,7 +51,7 @@ export type Project = {
   };
 };
 
-/** Selected studio works and architectural dossiers. */
+/** Imagined sample projects, all labelled as concepts. */
 export const projects: Project[] = [
   {
     slug: "courtyard",
@@ -64,7 +60,7 @@ export const projects: Project[] = [
     location: "Lakeshore Sanctuary",
     year: "2026",
     area: "420 m²",
-    status: "Built Commission",
+    status: "Concept",
     line: "One long roof, one tree, and the rooms arranged around its shade.",
     intro:
       "The house is a single concrete roof held low over the ground. A square is cut from it, and a tree grows through the opening.",
@@ -85,7 +81,7 @@ export const projects: Project[] = [
     },
     compare: {
       beforeLabel: "Architectural Line Study",
-      afterLabel: "Built Courtyard View",
+      afterLabel: "Rendered Courtyard View",
     },
   },
   {
@@ -95,7 +91,7 @@ export const projects: Project[] = [
     location: "Cultural District",
     year: "2025",
     area: "1,180 m²",
-    status: "Civic Commission",
+    status: "Concept",
     line: "Seventeen deep fins turn hard sunlight into light you can read by.",
     intro:
       "A public library with one great room. The front is a row of concrete fins, deep enough that direct sun reaches the floor but never the page.",
@@ -116,7 +112,7 @@ export const projects: Project[] = [
     },
     compare: {
       beforeLabel: "Solar Fin Section Elevation",
-      afterLabel: "Finished Public Facade",
+      afterLabel: "Rendered Public Facade",
     },
   },
   {
@@ -126,7 +122,7 @@ export const projects: Project[] = [
     location: "Private Gallery",
     year: "2025",
     area: "260 m²",
-    status: "Completed Interior",
+    status: "Concept",
     line: "A single flight of oak in a room made for daylight.",
     intro:
       "The hall joins two floors of a gallery. It holds one stair, one bench and a line of sky.",
@@ -147,7 +143,7 @@ export const projects: Project[] = [
     },
     compare: {
       beforeLabel: "Joinery & Skylight Line Study",
-      afterLabel: "Installed Oak & Concrete Hall",
+      afterLabel: "Rendered Oak & Concrete Hall",
     },
   },
   {
@@ -157,7 +153,7 @@ export const projects: Project[] = [
     location: "Coastal Peninsula",
     year: "2026",
     area: "640 m²",
-    status: "Hospitality Retreat",
+    status: "Concept",
     line: "Five earth vaults, five rooms, one long view of water.",
     intro:
       "A small lodge where each guest room is a vault. The thick shells stay cool through the day and give back warmth at night.",
