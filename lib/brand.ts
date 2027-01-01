@@ -35,7 +35,9 @@ export const BRAND = {
   tagline: "Architecture & Spatial Design",
   locationSummary: "Studio by Appointment · Worldwide",
   about:
-    "A contemporary architectural practice creating thoughtful, functional and timeless spaces.",
+    "A concept website for an imagined architecture studio, designed and built by KAVIQ.",
+  /** Shown in the hero and footer. Set to "" once this is a real studio's site. */
+  conceptNote: "Concept website by KAVIQ. The studio and its projects are imagined." as string,
   email: "kaviqstudio17@gmail.com",
   website: "https://kaviqstudio.vercel.app/",
   websiteHost: "kaviqstudio.vercel.app",
@@ -67,29 +69,8 @@ export const BRAND = {
     briefPrefix: "kaviq-spatial-brief",
     ogAlt: "KaviQ Architecture — KaviQ House",
   },
-  team: [
-    {
-      name: "Principal Architect",
-      role: "Founding Partner · Spatial Direction",
-      credential: "B.Arch · Registered Studio Lead",
-      bio: "Leads site reading, massing geometry, section proportions, and natural daylighting across residential and hospitality commissions.",
-      focus: "Site Strategy · Climate Section · Client Briefs",
-    },
-    {
-      name: "Technical Partner",
-      role: "Detailing, Structure & Execution",
-      credential: "M.Arch · Envelope & Tectonics",
-      bio: "Translates initial timber, zinc, and stone intentions into millimeter-accurate construction assemblies and site tender packages.",
-      focus: "1:5 Wall Assemblies · Joinery · Site Coordination",
-    },
-    {
-      name: "Visualisation & BIM Lead",
-      role: "Interactive 3D & Solar Simulation",
-      credential: "Real-Time Architecture & Lighting",
-      bio: "Builds full-scale optical studies and Heliodon daylight simulations so clients walk through rooms accurately before excavation begins.",
-      focus: "4K Daylight Renders · Live Plans · Presentation Boards",
-    },
-  ] satisfies TeamMember[],
+  /** Real people only. The section stays hidden while this is empty. */
+  team: [] as TeamMember[],
   pillars: [
     {
       code: "01",
@@ -116,26 +97,8 @@ export const BRAND = {
       note: "Consistent senior involvement from schematic sketches through contractor tenders and finish inspections.",
     },
   ] satisfies PracticePillar[],
-  testimonials: [
-    {
-      quote:
-        "Walking the winter afternoon shadow study before casting the slab saved two west-wall redesigns and gave us complete certainty on budget.",
-      author: "Private Commission",
-      projectType: "420 m² Courtyard Residence",
-    },
-    {
-      quote:
-        "Their 1:5 eaves and concrete fin packages gave contractors zero ambiguity on site — finish tolerances matched the initial board almost identically.",
-      author: "Structural Collaborator",
-      projectType: "Timber & Concrete Pavilion",
-    },
-    {
-      quote:
-        "Instead of a static slide deck, reviewing the project on an interactive board let our investment partners approve the entire lodge phase in one meeting.",
-      author: "Hospitality Founder",
-      projectType: "5-Key Lagoon Retreat",
-    },
-  ] satisfies Testimonial[],
+  /** Real client quotes only. The section stays hidden while this is empty. */
+  testimonials: [] as Testimonial[],
   faqs: [
     {
       question: "How does your design fee and stage billing work?",

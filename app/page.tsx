@@ -6,7 +6,13 @@ import { SITE_URL } from "@/lib/site";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Page() {
-  const data = {
+  const data = BRAND.conceptNote ? {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: BRAND.fullName,
+    url: SITE_URL,
+    description: BRAND.about,
+  } : {
     "@context": "https://schema.org",
     "@type": "ArchitecturalDesignService",
     name: BRAND.legalName,
